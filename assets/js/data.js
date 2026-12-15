@@ -175,7 +175,7 @@ const TOOLS = [
   { id:'certificate-print', name:'Certificate', cat:'document', mode:'in', action:'Print',
     desc:'A printable A4 certificate with a double border, the recipient and a signature line.' },
   { id:'id-card-sheet', name:'ID Card Sheet Maker', cat:'document', mode:'in', action:'Print',
-    desc:'Fill a list of names and print eight ID cards on one A4 sheet, ready to cut.' },
+    desc:'Names, cropped photos, a logo, QR or barcode — print nine cards on one A4 sheet, ready to cut.' },
 
   /* 07 Fun --------------------------------------------------------- */
   { id:'decision-wheel', name:'Decision Wheel', cat:'fun', mode:'in', action:'Spin once',

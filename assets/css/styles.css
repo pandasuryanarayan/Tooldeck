@@ -383,6 +383,31 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
   cursor:pointer;padding:7px 9px;border-radius:6px}
 .grid-del:hover{background:#FBE3E1;color:#B42318}
 
+/* ---------- people editor (ID cards) ---------- */
+.pc-grid{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.pc-head,.pc-row{display:grid;grid-template-columns:1.4fr 1fr .8fr 1.1fr 56px 40px;align-items:stretch}
+.pc-head{background:#F5F3EE;border-bottom:1px solid var(--line)}
+.pc-head span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);padding:10px 12px;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.pc-head span:last-child{border-right:0}
+.pc-head .pc-c{text-align:center}
+.pc-row{border-bottom:1px solid var(--line)}
+.pc-row:last-child{border-bottom:0}
+.pc-cell{border-right:1px solid var(--line);display:flex;align-items:center;min-width:0;padding:0}
+.pc-cell:last-child{border-right:0}
+.pc-cell>span{display:none}
+.pc-cell .grid-in{border:0;border-radius:0;background:transparent;padding:11px 12px}
+.pc-cell .grid-in:focus{background:var(--signal-soft)}
+.pc-photo{justify-content:center}
+.pc-del{justify-content:center}
+.pc-import{border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px;margin-top:14px}
+
+/* photo crop dialog */
+.crop-panel{max-width:380px}
+.crop-frame{display:flex;justify-content:center;margin:4px 0 18px}
+.crop-frame canvas{width:168px;height:200px;border-radius:8px;border:1px solid var(--line);background:#F2F0EB}
+.crop-controls{display:grid;gap:4px}
+
 /* ---------- site chooser ---------- */
 .modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
   padding:20px}
@@ -517,4 +542,21 @@ body.modal-open{overflow:hidden}
   .modal-opt{flex-wrap:wrap;gap:4px 10px;padding:12px 14px}
   .modal-opt span{flex:1 1 100%;order:3;font-size:13px}
   .modal-opt em{margin-left:auto}
+  /* people editor: one stacked, labelled block per person */
+  .pc-head{display:none}
+  .pc-row{grid-template-columns:1fr 1fr;gap:10px;padding:14px 12px}
+  .pc-cell{display:block;border-right:0;padding:0}
+  .pc-cell>span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .pc-cell .grid-in{border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:#fff;font-size:14px}
+  .pc-cell:nth-child(1){grid-column:1/-1}
+  .pc-cell:nth-child(3){grid-column:1/2}
+  .pc-cell:nth-child(4){grid-column:2/3}
+  .pc-photo{grid-column:1/2}
+  .pc-del{grid-column:2/3;display:flex;justify-content:flex-end;align-items:flex-end}
+  .pc-del .grid-del{width:44px;height:44px;font-size:20px;border:1px solid var(--line)}
+  .photo-btn{width:44px;height:44px}
+  .pc-import{padding:14px}
+  .crop-frame canvas{width:140px;height:167px}
+  .crop-controls{gap:2px}
 }

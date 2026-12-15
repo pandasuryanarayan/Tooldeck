@@ -258,116 +258,333 @@
 
   /* ---------------- ID Card Sheet ---------------- */
   T['id-card-sheet'] = root => {
-    const SAMPLE = [
-      ['Aarav Sharma', 'Class VIII-A', 'TD-2601'], ['Ira Nair', 'Class VIII-A', 'TD-2602'],
-      ['Kabir Reddy', 'Class VIII-A', 'TD-2603'], ['Meera Patel', 'Class VIII-A', 'TD-2604'],
-      ['Vivaan Das', 'Class VIII-A', 'TD-2605'], ['Anaya Bose', 'Class VIII-A', 'TD-2606'],
-      ['Reyansh Rao', 'Class VIII-A', 'TD-2607'], ['Saanvi Iyer', 'Class VIII-A', 'TD-2608']
-    ];
+    const LAYOUT = {
+      portrait:  { cols: 3, per: 9, w: '54mm', h: '86mm' },
+      landscape: { cols: 2, per: 8, w: '86mm', h: '54mm' }
+    };
+    const PHOTO_W = 168, PHOTO_H = 200;          /* stored at card size: light, fast, still sharp */
+
     root.innerHTML = `<div class="form-grid">
         ${F.text('ids-org', 'Organisation', '', 'Greenwood Public School')}
-        ${F.color('ids-color', 'Accent', '#1447E6')}
+        ${F.text('ids-tag', 'Line under the name (optional)', '', '')}
       </div>
-      <div class="grid-wrap"><table class="grid-table compact">
-        <thead><tr><th class="grid-th">Name</th><th class="grid-th grid-narrow">Class / role</th>
-        <th class="grid-th grid-narrow">Card no.</th><th class="grid-th grid-photo">Photo</th>
-        <th class="grid-th grid-x"></th></tr></thead>
-        <tbody id="ids-rows"></tbody>
-      </table></div>
-      <div class="row-inline" style="margin-top:12px">
+      <div class="form-grid" style="margin-top:16px">
+        ${F.color('ids-color', 'Accent colour', '#1447E6')}
+        ${F.sel('ids-layout', 'Card layout', [['portrait', 'Portrait — 9 per A4'], ['landscape', 'Landscape — 8 per A4']])}
+        <div class="f"><span>Logo (optional)</span>
+          <div class="row-inline">
+            <button class="btn btn-line btn-sm" id="ids-logo-btn" type="button">Choose logo</button>
+            <input id="ids-logo" type="file" accept="image/*" hidden>
+            <span class="tiny" id="ids-logo-name" style="color:var(--muted);text-transform:none;letter-spacing:0">None</span>
+          </div>
+        </div>
+        <div class="f"><span>Extras on each card</span>
+          <div class="row-inline" style="gap:16px">
+            <label class="check"><input type="checkbox" id="ids-qr"> QR code</label>
+            <label class="check"><input type="checkbox" id="ids-bar"> Barcode</label>
+            <label class="check"><input type="checkbox" id="ids-sign"> Signature line</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-inline" style="margin-top:26px;gap:10px">
         <button class="btn btn-line btn-sm" id="ids-add" type="button">+ Add person</button>
-        <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Eight cards fit on one A4 sheet — add as many people as you need.</span>
+        <button class="btn btn-line btn-sm" id="ids-import-btn" type="button">Import a list</button>
+        <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Nothing is compulsory — only what you fill in gets printed.</span>
       </div>
+
+      <div class="pc-import" id="ids-import" hidden>
+        <label class="f"><span>Paste rows — one person per line: Name, Class or role, Card no., Contact</span>
+          <textarea class="i" id="ids-import-text" rows="5" placeholder="Aarav Sharma, Class VIII-A, TD-2601, +91 98765 43210
+Ira Nair, Class VIII-A, TD-2602"></textarea></label>
+        <div class="row-inline" style="margin-top:12px">
+          <button class="btn btn-dark btn-sm" id="ids-import-go" type="button">Add these people</button>
+          <button class="btn btn-line btn-sm" id="ids-import-file" type="button">…or pick a .csv</button>
+          <input id="ids-csv" type="file" accept=".csv,text/csv,text/plain" hidden>
+          <button class="btn btn-line btn-sm" id="ids-import-cancel" type="button">Close</button>
+        </div>
+      </div>
+
+      <div class="pc-grid" style="margin-top:14px">
+        <div class="pc-head"><span>Name</span><span>Class / role</span><span>Card no.</span>
+          <span>Contact</span><span class="pc-c">Photo</span><span class="pc-c"></span></div>
+        <div id="ids-rows"></div>
+      </div>
+
       <div class="actions">${F.btn('ids-go', 'Print / Save as PDF')}</div>
-      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Tap the camera on any row to add that person's photo — it prints inside the card's photo box. Set your printer to A4 portrait with default margins. If the colour bar comes out white, turn on <b>Background graphics</b> in the print dialog — browsers leave it off by default.</span></div>`;
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Photos are shrunk to card size when you upload them, so a full class stays light. Tap a photo to re-crop it. Barcodes need a numeric card number (7, 8, 11, 12 or 13 digits); QR codes take any text. If the colour prints white, turn on <b>Background graphics</b> in the print dialog.</span></div>`;
 
     const rowsBox = $('#ids-rows', root);
+    let logo = '';
 
-    const addRow = vals => {
-      const v = vals || ['', '', ''];
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td><input class="grid-in grid-lead" type="text" placeholder="Aarav Sharma" value="${esc(v[0] || '')}" aria-label="Name"></td>
-        <td><input class="grid-in" type="text" placeholder="Class VIII-A" value="${esc(v[1] || '')}" aria-label="Class or role"></td>
-        <td><input class="grid-in" type="text" placeholder="TD-2601" value="${esc(v[2] || '')}" aria-label="Card number"></td>
-        <td class="grid-photo">
-          <button class="photo-btn" type="button" title="Add or change the photo" aria-label="Add or change the photo">
+    /* ---------- people ---------- */
+    const addRow = (v) => {
+      v = v || {};
+      const row = document.createElement('div');
+      row.className = 'pc-row';
+      row.innerHTML = `
+        <label class="pc-cell"><span>Name</span><input class="grid-in" data-f="name" type="text" placeholder="Aarav Sharma" value="${esc(v.name || '')}"></label>
+        <label class="pc-cell"><span>Class / role</span><input class="grid-in" data-f="role" type="text" placeholder="Class VIII-A" value="${esc(v.role || '')}"></label>
+        <label class="pc-cell"><span>Card no.</span><input class="grid-in" data-f="no" type="text" placeholder="TD-2601" value="${esc(v.no || '')}"></label>
+        <label class="pc-cell"><span>Contact</span><input class="grid-in" data-f="contact" type="text" placeholder="+91 98765 43210" value="${esc(v.contact || '')}"></label>
+        <div class="pc-cell pc-photo"><span>Photo</span>
+          <button class="photo-btn" type="button" title="Add a photo" aria-label="Add a photo">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-1l.5-.8A1.5 1.5 0 0 1 10.2 3h3.6a1.5 1.5 0 0 1 1.3.7l.5.9a2 2 0 0 0 1.7 1h1.2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/>
-              <circle cx="12" cy="12.5" r="3.4"/>
-            </svg>
+              <circle cx="12" cy="12.5" r="3.4"/></svg>
           </button>
           <input class="photo-in" type="file" accept="image/*" hidden>
-        </td>
-        <td class="grid-x"><button class="grid-del" type="button" title="Remove this row" aria-label="Remove this row">&times;</button></td>`;
-      tr.querySelector('.grid-del').addEventListener('click', () => {
-        tr.remove();
-        if (!$('#ids-rows tr', root)) addRow();
+        </div>
+        <div class="pc-cell pc-del"><button class="grid-del" type="button" title="Remove this person" aria-label="Remove this person">&times;</button></div>`;
+
+      row.querySelector('.grid-del').addEventListener('click', () => {
+        row.remove();
+        if (!$('#ids-rows .pc-row', root)) addRow();
       });
-      /* the photo lives on the row, not in an input, so it travels to the card */
-      const btn = tr.querySelector('.photo-btn'), file = tr.querySelector('.photo-in');
+      const btn = row.querySelector('.photo-btn'), file = row.querySelector('.photo-in');
       btn.addEventListener('click', () => file.click());
       file.addEventListener('change', async e => {
         const f = e.target.files[0];
         if (!f) return;
-        tr._photo = await readAsDataURL(f);
-        btn.innerHTML = `<img src="${tr._photo}" alt="">`;
-        btn.classList.add('has-photo');
+        file.value = '';
+        const src = await readAsDataURL(f);
+        openCrop(src, dataUrl => {
+          row._photo = dataUrl;
+          btn.innerHTML = `<img src="${dataUrl}" alt="">`;
+          btn.classList.add('has-photo');
+          btn.title = 'Change or re-crop the photo';
+        });
       });
-      rowsBox.appendChild(tr);
-      return tr;
+      rowsBox.appendChild(row);
+      return row;
     };
 
-    const readRows = () => $$('#ids-rows tr', root).map(tr => {
-      const v = $$('input:not([type=file])', tr).map(i => i.value.trim());
-      return { name: v[0] || '', role: v[1] || '', no: v[2] || '', photo: tr._photo || '' };
+    const readRows = () => $$('#ids-rows .pc-row', root).map(row => ({
+      name: (row.querySelector('[data-f=name]').value || '').trim(),
+      role: (row.querySelector('[data-f=role]').value || '').trim(),
+      no: (row.querySelector('[data-f=no]').value || '').trim(),
+      contact: (row.querySelector('[data-f=contact]').value || '').trim(),
+      photo: row._photo || ''
+    }));
+
+    /* ---------- crop dialog ---------- */
+    function openCrop(src, done) {
+      loadImage(src).then(img => {
+        const el = document.createElement('div');
+        el.className = 'modal';
+        el.id = 'crop-modal';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.innerHTML = `<div class="modal-back" data-close></div>
+          <div class="modal-panel crop-panel">
+            <div class="mono modal-eyebrow">Photo</div>
+            <h2>Fit the photo</h2>
+            <p class="modal-sub">Slide to move and zoom. The frame is the shape it prints in.</p>
+            <div class="crop-frame"><canvas id="crop-canvas" width="${PHOTO_W}" height="${PHOTO_H}"></canvas></div>
+            <div class="crop-controls">
+              ${F.range('crop-zoom', 'Zoom', 100, 100, 300, 1)}
+              ${F.range('crop-x', 'Across', 50, 0, 100, 1)}
+              ${F.range('crop-y', 'Down', 50, 0, 100, 1)}
+            </div>
+            <div class="row-inline" style="margin-top:18px;gap:10px">
+              <button class="btn btn-dark" id="crop-ok" type="button">Use this photo</button>
+              <button class="btn btn-line" id="crop-cancel" type="button">Cancel</button>
+            </div>
+          </div>`;
+        document.body.appendChild(el);
+        document.body.classList.add('modal-open');
+        const cv = el.querySelector('#crop-canvas'), c = cv.getContext('2d');
+        const paint = () => {
+          const z = +el.querySelector('#crop-zoom').value / 100;
+          const fx = +el.querySelector('#crop-x').value / 100;
+          const fy = +el.querySelector('#crop-y').value / 100;
+          const scale = Math.max(PHOTO_W / img.width, PHOTO_H / img.height) * z;
+          const w = img.width * scale, h = img.height * scale;
+          c.fillStyle = '#fff'; c.fillRect(0, 0, PHOTO_W, PHOTO_H);
+          c.drawImage(img, (PHOTO_W - w) * fx, (PHOTO_H - h) * fy, w, h);
+        };
+        ['crop-zoom', 'crop-x', 'crop-y'].forEach(id => {
+          const inp = el.querySelector('#' + id);
+          inp.addEventListener('input', () => {
+            const out = el.querySelector('#' + id + '-v');
+            if (out) out.textContent = inp.value;
+            paint();
+          });
+        });
+        paint();
+        const close = () => {
+          el.remove();
+          document.body.classList.remove('modal-open');
+          document.removeEventListener('keydown', onKey);
+        };
+        const onKey = e => { if (e.key === 'Escape') close(); };
+        document.addEventListener('keydown', onKey);
+        el.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
+        el.querySelector('#crop-cancel').addEventListener('click', close);
+        el.querySelector('#crop-ok').addEventListener('click', () => {
+          done(cv.toDataURL('image/jpeg', 0.82));
+          close();
+        });
+        el.querySelector('#crop-ok').focus();
+      }).catch(() => {});
+    }
+
+    /* ---------- logo ---------- */
+    $('#ids-logo-btn', root).addEventListener('click', () => $('#ids-logo', root).click());
+    $('#ids-logo', root).addEventListener('change', async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = await loadImage(await readAsDataURL(f));
+      const s = Math.min(1, 240 / (img.width || 240));
+      const cv = makeCanvas(Math.max(1, Math.round((img.width || 120) * s)), Math.max(1, Math.round((img.height || 60) * s)));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      logo = cv.toDataURL('image/png');
+      $('#ids-logo-name', root).textContent = f.name;
     });
 
-    const card = (r, org, colour) => `<div style="border:1px dashed #999;border-radius:3mm;height:44mm;
-        padding:4mm;overflow:hidden;box-sizing:border-box;page-break-inside:avoid;
-        display:flex;flex-direction:column">
-        <div style="border-top:2.5mm solid ${colour};padding-top:2mm;margin-bottom:2.5mm">
-          <div style="color:${colour};font-size:7pt;letter-spacing:.12em;text-transform:uppercase;
-            font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(org)}</div>
-        </div>
-        <div style="display:flex;gap:3mm;align-items:flex-start">
-          ${r.photo
-            ? `<img src="${r.photo}" alt="" style="width:16mm;height:19mm;object-fit:cover;border:1px solid #DDD;border-radius:1mm;flex:none">`
-            : `<div style="width:16mm;height:19mm;background:#F2F0EB;border:1px solid #DDD;border-radius:1mm;flex:none"></div>`}
-          <div style="min-width:0">
-            <div style="font-size:9.5pt;font-weight:700;line-height:1.25;overflow:hidden">${esc(r.name)}</div>
-            <div style="font-size:7pt;color:#555;margin-top:1mm">${esc(r.role)}</div>
-            <div style="font-size:7pt;font-family:'JetBrains Mono',monospace;color:#333;margin-top:2.5mm">${esc(r.no)}</div>
-          </div>
-        </div>
+    /* ---------- import ---------- */
+    const parseList = text => {
+      const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const out = [];
+      lines.forEach((line, i) => {
+        const sep = line.includes('\t') ? '\t' : ',';
+        const cells = [];
+        let cur = '', q = false;
+        for (let k = 0; k < line.length; k++) {
+          const ch = line[k];
+          if (q) {
+            if (ch === '"' && line[k + 1] === '"') { cur += '"'; k++; }
+            else if (ch === '"') q = false;
+            else cur += ch;
+          } else if (ch === '"') q = true;
+          else if (ch === sep) { cells.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        cells.push(cur.trim());
+        if (i === 0 && /^(name|full name)$/i.test(cells[0] || '')) return;    /* skip a header row */
+        out.push({ name: cells[0] || '', role: cells[1] || '', no: cells[2] || '', contact: cells[3] || '' });
+      });
+      return out;
+    };
+    $('#ids-import-btn', root).addEventListener('click', () => {
+      const box = $('#ids-import', root);
+      box.hidden = !box.hidden;
+      if (!box.hidden) $('#ids-import-text', root).focus();
+    });
+    $('#ids-import-cancel', root).addEventListener('click', () => { $('#ids-import', root).hidden = true; });
+    $('#ids-import-go', root).addEventListener('click', () => {
+      const people = parseList($('#ids-import-text', root).value);
+      if (!people.length) return;
+      const existing = $$('#ids-rows .pc-row', root);
+      const first = readRows()[0];
+      if (existing.length === 1 && !first.name && !first.no && !first.role && !first.contact) existing[0].remove();
+      people.forEach(p => addRow(p));
+      $('#ids-import-text', root).value = '';
+      $('#ids-import', root).hidden = true;
+    });
+    $('#ids-import-file', root).addEventListener('click', () => $('#ids-csv', root).click());
+    $('#ids-csv', root).addEventListener('change', async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      $('#ids-import-text', root).value = await f.text();
+      $('#ids-csv', root).value = '';
+    });
+
+    /* ---------- codes ---------- */
+    const barcodeFor = no => {
+      const digits = (no || '').replace(/\D/g, '');
+      if (![7, 8, 11, 12, 13].includes(digits.length)) return '';
+      try {
+        const code = digits.length >= 12 ? digits : EAN.withCheck(digits);
+        return EAN.toCanvas(code, { module: 2, height: 60, pad: 6, text: false }).toDataURL('image/png');
+      } catch (e) { return ''; }
+    };
+    const qrFor = text => {
+      if (!text) return '';
+      try { return QR.toCanvas(text, 128).toDataURL('image/png'); } catch (e) { return ''; }
+    };
+
+    /* ---------- the printed card ---------- */
+    const cardHTML = (p, o) => {
+      const portrait = o.layout === 'portrait';
+      const photoBox = (w, h) => p.photo
+        ? `<img src="${p.photo}" alt="" style="width:${w};height:${h};object-fit:cover;border:1px solid #DDD;border-radius:1mm;flex:none">`
+        : `<div style="width:${w};height:${h};background:#F2F0EB;border:1px solid #DDD;border-radius:1mm;flex:none"></div>`;
+      const logoImg = o.logo ? `<img src="${o.logo}" alt="" style="height:6mm;max-width:11mm;object-fit:contain;flex:none">` : '';
+      const detail = `
+          ${p.name ? `<div style="font-size:${portrait ? '10pt' : '9pt'};font-weight:700;line-height:1.2;overflow:hidden">${esc(p.name)}</div>` : ''}
+          ${p.role ? `<div style="font-size:6.5pt;color:#555;margin-top:.8mm">${esc(p.role)}</div>` : ''}
+          ${o.tag ? `<div style="font-size:6pt;color:#777;margin-top:.6mm">${esc(o.tag)}</div>` : ''}
+          ${p.no ? `<div style="font-size:6.5pt;font-family:'JetBrains Mono',monospace;margin-top:1.4mm">${esc(p.no)}</div>` : ''}
+          ${p.contact ? `<div style="font-size:6pt;color:#444;margin-top:.8mm">${esc(p.contact)}</div>` : ''}`;
+      const codes = (o.qr || o.bar)
+        ? `<div style="display:flex;align-items:flex-end;gap:2mm;margin-top:${portrait ? '2.5mm' : '1.5mm'};
+             ${portrait ? 'justify-content:center;' : ''}">
+             ${o.qr ? `<img src="${o.qr}" alt="" style="width:11mm;height:11mm">` : ''}
+             ${o.bar ? `<img src="${o.bar}" alt="" style="height:7mm;max-width:24mm">` : ''}
+           </div>` : '';
+      const sign = o.sign
+        ? `<div style="border-top:.3mm solid #999;margin-top:auto;padding-top:.8mm;font-size:5.5pt;color:#777">Signature</div>` : '';
+      const band = `<div style="border-top:2.5mm solid ${o.colour};padding-top:1.5mm;margin-bottom:${portrait ? '3mm' : '2mm'};
+            display:flex;align-items:center;gap:2mm">
+          ${logoImg}
+          <div style="color:${o.colour};font-size:6.5pt;font-weight:700;letter-spacing:.08em;
+            text-transform:uppercase;line-height:1.15;overflow:hidden;flex:1">${esc(o.org)}</div>
+        </div>`;
+      const body = portrait
+        ? `<div style="display:flex;justify-content:center">${photoBox('22mm', '26mm')}</div>
+           <div style="text-align:center;margin-top:2.5mm">${detail}</div>`
+        : `<div style="display:flex;gap:2.5mm;flex:1">${photoBox('16mm', '19mm')}
+             <div style="min-width:0;flex:1">${detail}</div></div>`;
+
+      return `<div style="width:${LAYOUT[o.layout].w};height:${LAYOUT[o.layout].h};box-sizing:border-box;
+          border:1px dashed #999;border-radius:2mm;padding:3mm;overflow:hidden;page-break-inside:avoid;
+          display:flex;flex-direction:column;font-family:Inter,Arial,sans-serif;color:#111">
+        ${band}${body}${codes}${sign}
       </div>`;
+    };
 
     const buildSheet = () => {
-      const rows = readRows().filter(r => r.name || r.role || r.no);
-      const org = ($('#ids-org', root).value || '').trim();
-      const colour = $('#ids-color', root).value || '#1447E6';
-      if (!rows.length) {
+      const people = readRows().filter(p => p.name || p.role || p.no || p.contact || p.photo);
+      const layout = $('#ids-layout', root).value;
+      const cfg = LAYOUT[layout];
+      if (!people.length) {
         return `<div style="font-family:Inter,Arial,sans-serif;color:#777;font-size:11pt;padding:10mm 0">
-          Fill a row above and the cards appear here.</div>`;
+          Add a person above and the cards appear here.</div>`;
       }
+      const opt = {
+        layout,
+        org: ($('#ids-org', root).value || '').trim(),
+        tag: ($('#ids-tag', root).value || '').trim(),
+        colour: $('#ids-color', root).value || '#1447E6',
+        logo,
+        qr: $('#ids-qr', root).checked,
+        bar: $('#ids-bar', root).checked,
+        sign: $('#ids-sign', root).checked
+      };
       const pages = [];
-      for (let i = 0; i < rows.length; i += 8) pages.push(rows.slice(i, i + 8));
-      return `<div style="font-family:Inter,Arial,sans-serif;color:#111">${pages.map((p, i) => `
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm;${i < pages.length - 1 ? 'page-break-after:always;' : ''}">
-          ${p.map(r => card(r, org, colour)).join('')}
+      for (let i = 0; i < people.length; i += cfg.per) pages.push(people.slice(i, i + cfg.per));
+      return `<div style="font-family:Inter,Arial,sans-serif;color:#111">${pages.map((page, i) => `
+        <div style="display:grid;grid-template-columns:repeat(${cfg.cols},max-content);gap:4mm;
+          justify-content:start;${i < pages.length - 1 ? 'page-break-after:always;' : ''}">
+          ${page.map(p => cardHTML(p, {
+            ...opt,
+            qr: opt.qr ? qrFor(p.no || p.name) : '',
+            bar: opt.bar ? barcodeFor(p.no) : ''
+          })).join('')}
         </div>`).join('')}</div>`;
     };
 
     $('#ids-add', root).addEventListener('click', () => {
-      const tr = addRow();
-      $$('input', tr)[0].focus();
+      const row = addRow();
+      row.querySelector('[data-f=name]').focus();
     });
     $('#ids-go', root).onclick = () => printHTML(buildSheet());
 
-    SAMPLE.forEach(r => addRow(r));
+    addRow();
   };
 
-  /* ---------------- Decision Wheel ---------------- */
   T['decision-wheel'] = root => {
     root.innerHTML = `<div class="form-grid one">
       ${F.area('dw-opts', 'Options — one per line', 'Biryani\nDosa\nPasta\nChole bhature\nSalad\nLeftovers', 6, 'Biryani\nDosa\nPasta\nChole bhature\nSalad\nLeftovers')}
