@@ -103,9 +103,9 @@
     root.innerHTML = `<div class="form-grid one">
         ${F.text('tt-title', 'Heading', '', 'Class XII-B · Weekly timetable')}
       </div>
-      <div class="tt-wrap"><table class="tt-table">
-        <thead><tr><th class="tt-th">Period</th>${DAYS.map(d => `<th class="tt-th">${d}</th>`).join('')}
-        <th class="tt-th tt-xcol"></th></tr></thead>
+      <div class="grid-wrap"><table class="grid-table">
+        <thead><tr><th class="grid-th">Period</th>${DAYS.map(d => `<th class="grid-th">${d}</th>`).join('')}
+        <th class="grid-th grid-x"></th></tr></thead>
         <tbody id="tt-rows"></tbody>
       </table></div>
       <div class="row-inline" style="margin-top:12px">
@@ -115,7 +115,7 @@
       <div class="actions">${F.btn('tt-go', 'Print / Save as PDF')}</div>
       <div style="margin-top:26px;border-top:1.5px solid var(--ink);padding-top:16px">
         <div class="mono" style="color:var(--muted);margin-bottom:10px">Preview</div>
-        <div class="tt-preview" id="tt-preview"></div>
+        <div class="grid-preview" id="tt-preview"></div>
       </div>`;
 
     const rowsBox = $('#tt-rows', root);
@@ -123,10 +123,10 @@
     const addRow = vals => {
       const v = vals || ['', '', '', '', '', ''];
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td><input class="tt-in tt-lead" type="text" placeholder="Period" value="${esc(v[0] || '')}" aria-label="Period"></td>
-        ${DAYS.map((d, i) => `<td><input class="tt-in" type="text" placeholder="${d}" value="${esc(v[i + 1] || '')}" aria-label="${d}"></td>`).join('')}
-        <td class="tt-xcol"><button class="tt-del" type="button" title="Remove this row" aria-label="Remove this row">&times;</button></td>`;
-      tr.querySelector('.tt-del').addEventListener('click', () => {
+      tr.innerHTML = `<td><input class="grid-in grid-lead" type="text" placeholder="Period" value="${esc(v[0] || '')}" aria-label="Period"></td>
+        ${DAYS.map((d, i) => `<td><input class="grid-in" type="text" placeholder="${d}" value="${esc(v[i + 1] || '')}" aria-label="${d}"></td>`).join('')}
+        <td class="grid-x"><button class="grid-del" type="button" title="Remove this row" aria-label="Remove this row">&times;</button></td>`;
+      tr.querySelector('.grid-del').addEventListener('click', () => {
         tr.remove();
         if (!$('#tt-rows tr', root)) addRow();      /* never leave the table empty */
         render();
@@ -172,30 +172,84 @@
 
   /* ---------------- Price List ---------------- */
   T['price-list'] = root => {
+    const SAMPLE = [
+      ['Basmati rice', '1 kg', '120'], ['Toor dal', '1 kg', '145'],
+      ['Sunflower oil', '1 L', '158'], ['Sugar', '1 kg', '46']
+    ];
     root.innerHTML = `<div class="form-grid">
-      ${F.text('pl-title', 'Business name', 'Panda Stores')}
-      ${F.text('pl-sub', 'Subtitle', 'Wholesale rates · December 2026')}
-      <div class="full">${F.area('pl-items', 'One per line: Item | Unit | Rate', 'Basmati rice | 1 kg | 120\nToor dal | 1 kg | 145\nSunflower oil | 1 L | 158\nSugar | 1 kg | 46', 7)}</div>
-    </div>
-    <div class="actions">${F.btn('pl-go', 'Print')}</div>`;
-    const v = id => ($('#' + id, root).value || '').trim();
-    $('#pl-go', root).onclick = () => {
-      const rows = v('pl-items').split('\n').map(l => l.split('|').map(s => s.trim())).filter(r => r[0]);
-      printHTML(`<div style="font-family:Inter,Arial,sans-serif;color:#111;max-width:165mm">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:8pt">
-          <div style="font-size:18pt;font-weight:700">${esc(v('pl-title'))}</div>
-          <div style="font-size:9pt;color:#666">${esc(v('pl-sub'))}</div>
+        ${F.text('pl-title', 'Business name', '', 'Panda Stores')}
+        ${F.text('pl-sub', 'Subtitle', '', 'Wholesale rates · December 2026')}
+      </div>
+      <div class="grid-wrap"><table class="grid-table compact">
+        <thead><tr><th class="grid-th">Item</th><th class="grid-th grid-narrow">Unit</th>
+        <th class="grid-th grid-narrow">Rate (₹)</th><th class="grid-th grid-x"></th></tr></thead>
+        <tbody id="pl-rows"></tbody>
+      </table></div>
+      <div class="row-inline" style="margin-top:12px">
+        <button class="btn btn-line btn-sm" id="pl-add" type="button">+ Add row</button>
+        <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Add as many items as you need — the × on the right removes one.</span>
+      </div>
+      <div class="actions">${F.btn('pl-go', 'Print / Save as PDF')}</div>
+      <div style="margin-top:26px;border-top:1.5px solid var(--ink);padding-top:16px">
+        <div class="mono" style="color:var(--muted);margin-bottom:10px">Preview</div>
+        <div class="grid-preview" id="pl-preview"></div>
+      </div>`;
+
+    const rowsBox = $('#pl-rows', root);
+
+    const addRow = vals => {
+      const v = vals || ['', '', ''];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><input class="grid-in grid-lead" type="text" placeholder="Basmati rice" value="${esc(v[0] || '')}" aria-label="Item"></td>
+        <td><input class="grid-in" type="text" placeholder="1 kg" value="${esc(v[1] || '')}" aria-label="Unit"></td>
+        <td><input class="grid-in" type="text" inputmode="decimal" placeholder="120" value="${esc(v[2] || '')}" aria-label="Rate"></td>
+        <td class="grid-x"><button class="grid-del" type="button" title="Remove this row" aria-label="Remove this row">&times;</button></td>`;
+      tr.querySelector('.grid-del').addEventListener('click', () => {
+        tr.remove();
+        if (!$('#pl-rows tr', root)) addRow();
+        render();
+      });
+      rowsBox.appendChild(tr);
+      return tr;
+    };
+
+    const readRows = () => $$('#pl-rows tr', root).map(tr => $$('input', tr).map(i => i.value.trim()));
+
+    const buildSheet = () => {
+      const rows = readRows().filter(r => r.some(Boolean));
+      const title = ($('#pl-title', root).value || '').trim();
+      const sub = ($('#pl-sub', root).value || '').trim();
+      return `<div style="font-family:Inter,Arial,sans-serif;color:#111">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12pt;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:8pt">
+          <div style="font-size:18pt;font-weight:700">${esc(title)}</div>
+          <div style="font-size:9pt;color:#666">${esc(sub)}</div>
         </div>
         <table style="width:100%;border-collapse:collapse;margin-top:10pt;font-size:11pt">
-          <tbody>${rows.map(r => `<tr>
-            <td style="padding:6pt 0;border-bottom:1px solid #ddd">${esc(r[0])}</td>
-            <td style="padding:6pt 0;border-bottom:1px solid #ddd;color:#666;width:22%">${esc(r[1] || '')}</td>
-            <td style="padding:6pt 0;border-bottom:1px solid #ddd;text-align:right;width:22%;font-variant-numeric:tabular-nums">₹${esc(r[2] || '')}</td>
-          </tr>`).join('')}</tbody>
+          <tbody>${rows.length
+            ? rows.map(r => `<tr>
+                <td style="padding:6pt 0;border-bottom:1px solid #ddd">${esc(r[0])}</td>
+                <td style="padding:6pt 0;border-bottom:1px solid #ddd;color:#666;width:22%">${esc(r[1])}</td>
+                <td style="padding:6pt 0;border-bottom:1px solid #ddd;text-align:right;width:22%;font-variant-numeric:tabular-nums">₹${esc(r[2])}</td>
+              </tr>`).join('')
+            : `<tr><td colspan="3" style="padding:14pt 0;color:#777">Fill a row above and it appears here.</td></tr>`}</tbody>
         </table>
         <div style="margin-top:14pt;font-size:8.5pt;color:#777">Prices are per unit shown and subject to change without notice.</div>
-      </div>`);
+      </div>`;
     };
+
+    const render = () => { $('#pl-preview', root).innerHTML = buildSheet(); };
+
+    rowsBox.addEventListener('input', debounce(render, 180));
+    ['pl-title', 'pl-sub'].forEach(id => $('#' + id, root).addEventListener('input', debounce(render, 180)));
+    $('#pl-add', root).addEventListener('click', () => {
+      const tr = addRow();
+      $$('input', tr)[0].focus();
+      render();
+    });
+    $('#pl-go', root).onclick = () => printHTML(buildSheet());
+
+    SAMPLE.forEach(r => addRow(r));
+    render();
   };
 
   /* ---------------- Certificate / ID Card (print) ---------------- */

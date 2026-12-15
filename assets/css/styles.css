@@ -352,26 +352,29 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .contact-line a,.contact-line span:last-child{color:var(--ink);font-size:16px}
 .contact-line a:hover{color:var(--signal)}
 
-/* ---------- timetable grid ---------- */
-.tt-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:16px}
-.tt-table{width:100%;border-collapse:collapse;min-width:660px}
-.tt-th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+/* ---------- editable grids (timetable, price list) ---------- */
+.grid-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;
+  background:#fff;margin-top:16px}
+.grid-table{width:100%;border-collapse:collapse;min-width:660px}
+.grid-table.compact{min-width:440px}
+.grid-th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--muted);font-weight:400;text-align:left;padding:10px 12px;background:#F5F3EE;
   border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
-.tt-th:last-child{border-right:0}
-.tt-table td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
-.tt-table td:last-child{border-right:0}
-.tt-table tbody tr:last-child td{border-bottom:0}
-.tt-in{width:100%;border:0;background:transparent;font-family:inherit;font-size:14px;
+.grid-th:last-child{border-right:0}
+.grid-narrow{width:120px}
+.grid-table td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.grid-table td:last-child{border-right:0}
+.grid-table tbody tr:last-child td{border-bottom:0}
+.grid-in{width:100%;border:0;background:transparent;font-family:inherit;font-size:14px;
   padding:11px 12px;outline:none;color:var(--ink);min-width:0}
-.tt-in:focus{background:var(--signal-soft)}
-.tt-in::placeholder{color:#B3B7BE}
-.tt-lead{font-weight:600}
-.tt-xcol{width:42px;text-align:center}
-.tt-del{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;
+.grid-in:focus{background:var(--signal-soft)}
+.grid-in::placeholder{color:#B3B7BE}
+.grid-lead{font-weight:600}
+.grid-x{width:42px;text-align:center}
+.grid-del{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;
   cursor:pointer;padding:7px 9px;border-radius:6px}
-.tt-del:hover{background:#FBE3E1;color:#B42318}
-.tt-preview{border:1px solid var(--line);border-radius:12px;background:#fff;padding:20px;
+.grid-del:hover{background:#FBE3E1;color:#B42318}
+.grid-preview{border:1px solid var(--line);border-radius:12px;background:#fff;padding:20px;
   margin-top:0;overflow-x:auto;max-width:100%}
 
 /* ---------- site chooser ---------- */
@@ -489,8 +492,14 @@ body.modal-open{overflow:hidden}
   .contact-line{flex-direction:column;gap:4px}
   .contact-line .mono{min-width:0}
   /* site chooser */
-  .tt-in{font-size:13px;padding:9px 10px}
-  .tt-preview{padding:14px}
+  .grid-in{font-size:13px;padding:9px 10px}
+  /* the price list only has three columns, so it can fit a phone without scrolling */
+  .grid-table.compact{min-width:0}
+  .grid-table.compact .grid-narrow{width:70px}
+  .grid-table.compact .grid-x{width:34px}
+  .grid-table.compact .grid-in{padding:9px 8px;font-size:12.5px}
+  .grid-table.compact .grid-th{padding:9px 8px;font-size:9px}
+  .grid-preview{padding:14px}
   .modal{padding:14px}
   .modal-panel{padding:20px}
   .modal-panel h2{font-size:21px}
