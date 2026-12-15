@@ -1,7 +1,15 @@
 # ToolDeck
 
-A directory of 75 small tools. **70 of them run right in the page**; the other 5 hand you to a
-site that does the job properly. No accounts, no uploads, no build step.
+**75 free online tools in one place — 70 of them run entirely in your browser.**
+
+A directory of small web utilities: QR code generator, barcode generator, GST calculator, EMI and
+SIP calculators, income tax calculator, image resizer, image compressor, image to PDF converter,
+resume builder, invoice generator, certificate maker, JSON formatter, Base64 converter, unit
+converter, word counter, password generator, CSS gradient and box-shadow generators, and 55 more.
+No accounts, no uploads, no backend, no build step — plain HTML, CSS and JavaScript.
+
+**70 of the 75 tools run right in the page**; the other 5 hand you to a site that does the job
+properly. Nothing you type or upload is ever sent to a server.
 
 Live: open `index.html`, or serve the folder with any static server.
 
@@ -82,3 +90,17 @@ Responsive at 1000px and 640px; the header collapses to a menu button under 640.
 ## Licence
 
 MIT for the code. The tool descriptions and copy are yours to change.
+
+## Keywords
+
+`html` · `css` · `javascript` · `vanilla-javascript` · `web-tools` · `online-tools` · `utilities`
+· `productivity-tools` · `developer-tools` · `calculators` · `generators` · `converters` ·
+`qr-code-generator` · `barcode-generator` · `image-compressor` · `pdf-generator` ·
+`resume-builder` · `gst-calculator` · `privacy-first` · `static-site` · `no-backend` ·
+`offline-first` · `frontend` · `single-page-app` · `indian-tools` · `emi-calculator` ·
+`income-tax-calculator` · `json-formatter` · `unit-converter` · `password-generator`
+
+Search terms this project answers to: online tools, free web tools, all in one tools website,
+browser tools, client-side tools, no signup tools, QR code maker, GST calculator India, EMI
+calculator, salary slip generator, image compressor without upload, passport photo maker,
+resume builder free, invoice generator free, JSON beautifier, text case converter, decision wheel.
