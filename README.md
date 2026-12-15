@@ -74,7 +74,8 @@ means editing a second place.
 - **Print tools** fill a `.print-sheet` element and call `window.print()`; the print stylesheet
   hides everything else, so you get a clean A4 page.
 - **The 5 external tools** are SQL Formatter (sqlformat.org), Cron Explainer (crontab.guru),
-  Truth/Dare, Quiz (JetPunk, with Sporcle offered as an alternative) and Flashcards (Quizlet).
+  Truth/Dare (TalkFlow, with TruthOrDare.fun as an alternative), Quiz (JetPunk, with Sporcle as an
+  alternative) and Flashcards (Quizlet).
   All of them play or work without an account. Swap the `url` in `data.js` if you would rather
   point somewhere else; an optional `alts` array adds an "also worth trying" list on the tool page.
 - **Income tax** uses the new-regime slabs announced in Budget 2025 with the ₹75,000 standard

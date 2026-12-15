@@ -185,8 +185,10 @@ const TOOLS = [
   { id:'coin-toss', name:'Coin Toss', cat:'fun', mode:'in', action:'Flip',
     desc:'Heads or tails, with a running tally of the session.' },
   { id:'truth-dare', name:'Truth / Dare Generator', cat:'fun', mode:'out', action:'Opens site',
-    desc:'A dedicated prompt site in a new tab.',
-    url:'https://www.truthordaregenerator.com/' },
+    desc:'162 prompts in three levels, nothing to install, and a Chill level that is safe to hand to anyone.',
+    url:'https://talkflowapp.com/truth-or-dare',
+    alts:[{ name:'TruthOrDare.fun', url:'https://truthordare.fun/',
+            note:'10,000+ prompts with kids and party packs — it also has 18+ packs' }] },
 
   /* 08 Study ------------------------------------------------------- */
   { id:'typing-test', name:'Typing Test', cat:'study', mode:'in', action:'WPM',
