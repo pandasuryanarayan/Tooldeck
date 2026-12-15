@@ -315,8 +315,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .legal-grid{display:grid;grid-template-columns:200px 1fr;gap:64px;padding:8px 0 80px;align-items:start}
 .legal-nav{position:sticky;top:24px;display:flex;flex-direction:column;gap:10px;
   border-top:1.5px solid var(--ink);padding-top:16px}
-.legal-nav a{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-.legal-nav a:hover{color:var(--signal)}
+.legal-nav a{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 0 3px 10px;border-left:2px solid transparent;transition:color .15s,border-color .15s}
+.legal-nav a:hover{color:var(--ink)}
+.legal-nav a.on{color:var(--ink);font-weight:500;border-left-color:var(--signal)}
 .prose{max-width:72ch}
 .legal-sec{padding:6px 0 34px;border-bottom:1px solid var(--line);margin-bottom:34px}
 .legal-sec:last-child{border-bottom:0;margin-bottom:0}
@@ -329,6 +331,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .prose code{font-family:var(--mono);font-size:13px;background:#ECE9E2;padding:2px 5px;border-radius:4px}
 .prose a{color:var(--signal)}
 .prose a:hover{text-decoration:underline}
+.prose a.btn{text-decoration:none;border-bottom:0}
+.prose a.btn-dark,.prose a.btn-dark:hover{color:#fff}
+.prose a.btn-line{color:var(--ink)}
 .contact-line{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);
   padding:10px 0;margin-bottom:0}
 .contact-line .mono{color:var(--muted);min-width:90px}
@@ -363,7 +368,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
   .cat-samp,.cat-go{display:none}
   .idx-grid{grid-template-columns:1fr;gap:0}
   .legal-grid{grid-template-columns:1fr;gap:28px}
-  .legal-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:18px}
+  .legal-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:16px}
+  .legal-nav a{padding:0 0 4px;border-left:0;border-bottom:2px solid transparent}
+  .legal-nav a.on{border-left:0;border-bottom-color:var(--signal)}
 }
 @media(max-width:640px){
   .wrap{padding:0 20px}

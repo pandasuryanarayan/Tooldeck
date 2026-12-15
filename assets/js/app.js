@@ -140,6 +140,38 @@
     render(filter, query);
   }
 
+  /* ---------- legal page: highlight the section you are reading ---------- */
+  const legalNav = $('.legal-nav');
+  if (legalNav) {
+    const links = $$('a', legalNav);
+    const secs = links.map(a => {
+      const id = (a.getAttribute('href') || '').split('#')[1];
+      return id ? document.getElementById(id) : null;
+    });
+    const mark = () => {
+      const line = window.scrollY + Math.min(180, window.innerHeight * 0.3);
+      let active = 0;
+      secs.forEach((sec, i) => {
+        if (!sec) return;
+        const top = sec.getBoundingClientRect().top + window.scrollY;
+        if (top <= line) active = i;
+      });
+      /* at the very bottom, the last section wins even if it is short */
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) active = secs.length - 1;
+      links.forEach((a, i) => a.classList.toggle('on', i === active));
+    };
+    mark();
+    window.addEventListener('scroll', mark, { passive: true });
+    window.addEventListener('resize', mark);
+    window.addEventListener('load', mark);
+    window.addEventListener('hashchange', mark);
+    setTimeout(mark, 80);          /* after the browser has restored a #anchor jump */
+    links.forEach((a, i) => a.addEventListener('click', () => {
+      links.forEach(x => x.classList.remove('on'));
+      a.classList.add('on');
+    }));
+  }
+
   /* ---------- tool page ---------- */
   const toolMount = $('#tool-body');
   if (toolMount) {
