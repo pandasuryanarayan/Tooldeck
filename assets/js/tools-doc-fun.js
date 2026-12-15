@@ -37,27 +37,53 @@
       ${F.text('bd-name', 'Full name', 'Suryanarayan Panda')}
       ${F.text('bd-dob', 'Date of birth', '14 August 1994')}
       ${F.text('bd-height', 'Height', "5' 9\"")}
+      ${F.sel('bd-marital', 'Marital status', [['', 'Not stated'], ['Never married', 'Never married'],
+        ['Divorced', 'Divorced'], ['Widowed', 'Widowed'], ['Separated', 'Separated']])}
+      ${F.text('bd-mother', 'Mother tongue', 'Odia')}
+      ${F.text('bd-lang', 'Languages spoken', 'Odia, Hindi, English')}
+      ${F.sel('bd-blood', 'Blood group', [['', 'Not stated'], ['A+', 'A+'], ['A-', 'A-'], ['B+', 'B+'],
+        ['B-', 'B-'], ['O+', 'O+'], ['O-', 'O-'], ['AB+', 'AB+'], ['AB-', 'AB-']])}
       ${F.text('bd-educ', 'Education', 'B.Tech, Computer Science')}
       ${F.text('bd-job', 'Occupation', 'Software Engineer, Bengaluru')}
       ${F.text('bd-family', 'Family', 'Father: retired teacher · Mother: homemaker')}
       ${F.text('bd-contact', 'Contact', '+91 98765 43210')}
       ${F.text('bd-extra', 'Other', 'Vegetarian · No habits')}
+      <div class="full">${F.file('bd-photo', 'Photo (optional — printed at the top of the page)')}</div>
     </div>
+    <div id="bd-photo-preview" style="margin-top:14px"></div>
     <div class="actions">${F.btn('bd-go', 'Print / Save as PDF')}</div>
     <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Add or remove rows by leaving a field blank — blank rows are dropped from the printed page.</span></div>`;
     const v = id => ($('#' + id, root).value || '').trim();
+    let photo = '';
+    $('#bd-photo', root).addEventListener('change', async e => {
+      const f = e.target.files[0];
+      const box = $('#bd-photo-preview', root);
+      if (!f) { photo = ''; box.innerHTML = ''; return; }
+      photo = await readAsDataURL(f);
+      box.innerHTML = `<div class="preview"><img src="${photo}" alt="Photo preview"
+        style="width:120px;height:150px;object-fit:cover;border-radius:8px"></div>`;
+    });
     $('#bd-go', root).onclick = () => {
       const rows = [
-        ['Date of birth', v('bd-dob')], ['Height', v('bd-height')], ['Education', v('bd-educ')],
-        ['Occupation', v('bd-job')], ['Family', v('bd-family')], ['Other', v('bd-extra')],
-        ['Contact', v('bd-contact')]
+        ['Date of birth', v('bd-dob')], ['Height', v('bd-height')],
+        ['Marital status', v('bd-marital')], ['Mother tongue', v('bd-mother')],
+        ['Languages spoken', v('bd-lang')], ['Blood group', v('bd-blood')],
+        ['Education', v('bd-educ')], ['Occupation', v('bd-job')], ['Family', v('bd-family')],
+        ['Other', v('bd-extra')], ['Contact', v('bd-contact')]
       ].filter(r => r[1]);
-      printHTML(`<div style="font-family:Georgia,serif;color:#111;max-width:165mm">
-        <div style="text-align:center">
+      const head = `<div style="text-align:center">
           <div style="font-size:9pt;letter-spacing:.28em;text-transform:uppercase;color:#777">Marriage biodata</div>
           <div style="font-size:24pt;margin-top:6pt">${esc(v('bd-name'))}</div>
           <div style="width:60pt;height:1px;background:#111;margin:10pt auto"></div>
-        </div>
+        </div>`;
+      const withPhoto = photo
+        ? `<div style="display:flex;gap:14pt;align-items:flex-start">
+             <div style="flex:1">${head}</div>
+             <img src="${photo}" alt="" style="width:32mm;height:40mm;object-fit:cover;border-radius:2mm">
+           </div>`
+        : head;
+      printHTML(`<div style="font-family:Georgia,serif;color:#111;max-width:165mm">
+        ${withPhoto}
         <table style="width:100%;border-collapse:collapse;margin-top:16pt;font-size:12pt">
           ${rows.map(r => `<tr><td style="padding:7pt 0;border-bottom:1px solid #ddd;width:38%;color:#555">${esc(r[0])}</td>
             <td style="padding:7pt 0;border-bottom:1px solid #ddd">${esc(r[1])}</td></tr>`).join('')}
