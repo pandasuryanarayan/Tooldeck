@@ -351,6 +351,25 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .contact-line a,.contact-line span:last-child{color:var(--ink);font-size:16px}
 .contact-line a:hover{color:var(--signal)}
 
+/* ---------- site chooser ---------- */
+.modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  padding:20px}
+.modal-back{position:absolute;inset:0;background:rgba(14,16,20,.55)}
+.modal-panel{position:relative;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;max-width:520px;width:100%;padding:28px;
+  box-shadow:0 24px 60px rgba(14,16,20,.28)}
+.modal-eyebrow{color:var(--signal);margin-bottom:10px}
+.modal-panel h2{font-size:24px;letter-spacing:-.025em;margin-bottom:8px;line-height:1.15}
+.modal-sub{color:var(--muted);font-size:14.5px;line-height:1.5;margin-bottom:20px}
+.modal-opt{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);
+  border-radius:10px;margin-bottom:10px;transition:border-color .15s,background .15s}
+.modal-opt:hover,.modal-opt:focus-visible{border-color:var(--ink);background:#FCFBF9}
+.modal-opt b{font-size:15.5px;font-weight:600;flex:none;letter-spacing:-.01em}
+.modal-opt span{color:var(--muted);font-size:13.5px;flex:1;line-height:1.45}
+.modal-opt em{font-style:normal;color:var(--muted);flex:none;font-size:13px}
+.modal-close{width:100%;margin-top:8px}
+body.modal-open{overflow:hidden}
+
 /* ---------- print ---------- */
 .print-sheet{display:none}
 @media print{
@@ -440,4 +459,18 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
   .idx-grid{padding-bottom:48px}
   .result-val{font-size:22px}
   .actions .btn{flex:1;min-width:0}
+  /* legal page */
+  .legal-grid{padding-bottom:48px}
+  .prose h2{font-size:22px}
+  .prose p,.prose ul{font-size:15px}
+  .contact-line{flex-direction:column;gap:4px}
+  .contact-line .mono{min-width:0}
+  /* site chooser */
+  .modal{padding:14px}
+  .modal-panel{padding:20px}
+  .modal-panel h2{font-size:21px}
+  .modal-sub{font-size:13.5px;margin-bottom:16px}
+  .modal-opt{flex-wrap:wrap;gap:4px 10px;padding:12px 14px}
+  .modal-opt span{flex:1 1 100%;order:3;font-size:13px}
+  .modal-opt em{margin-left:auto}
 }

@@ -12,6 +12,60 @@
   $$('[data-live]').forEach(el => el.textContent = LIVE);
   $$('[data-outs]').forEach(el => el.textContent = TOTAL - LIVE);
 
+  /* ---------- site chooser (tools that offer more than one site) ---------- */
+  const hostOf = url => String(url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  let closeChooser = null;
+
+  function openChooser(t) {
+    if (closeChooser) closeChooser();
+    const opts = [{ name: t.site || hostOf(t.url), url: t.url, note: t.siteNote || t.desc }]
+      .concat(t.alts || []);
+    const el = document.createElement('div');
+    el.className = 'modal';
+    el.id = 'chooser';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'chooser-title');
+    el.innerHTML = `<div class="modal-back" data-close></div>
+      <div class="modal-panel">
+        <div class="mono modal-eyebrow">Opens on another site</div>
+        <h2 id="chooser-title">${esc(t.name)}</h2>
+        <p class="modal-sub">${esc(t.desc)}</p>
+        ${opts.map(o => `<a class="modal-opt" href="${esc(o.url)}" target="_blank" rel="noopener">
+          <b>${esc(o.name)}</b><span>${esc(o.note || '')}</span><em>&#8599;</em></a>`).join('')}
+        <button class="btn btn-line modal-close" type="button" data-close>Close</button>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.classList.add('modal-open');
+
+    const close = () => {
+      el.remove();
+      document.body.classList.remove('modal-open');
+      document.removeEventListener('keydown', onKey);
+      closeChooser = null;
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    const lastFocus = document.activeElement;
+    document.addEventListener('keydown', onKey);
+    $$('[data-close]', el).forEach(b => b.addEventListener('click', close));
+    const first = el.querySelector('.modal-opt');
+    if (first) first.focus();
+    closeChooser = close;
+  }
+
+  /* a card flagged with data-choose opens the chooser instead of jumping away;
+     ctrl/cmd/middle click still open the link itself */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-choose]');
+    if (!el) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
+    const t = byId(el.getAttribute('data-choose'));
+    if (!t) return;
+    e.preventDefault();
+    openChooser(t);
+  });
+
   /* ---------- home ---------- */
   const homeCats = $('#home-cats');
   if (homeCats) {
@@ -90,7 +144,7 @@
     $('#cat-aside').innerHTML = CATS.filter(c => c.slug !== cat.slug).map(c =>
       `<a href="category.html?c=${c.slug}"><span>${esc(c.name)}</span><span>${String(byCat(c.slug).length).padStart(2, '0')}</span></a>`).join('');
     catMount.innerHTML = list.map(t =>
-      `<a class="tool" href="${t.mode === 'out' ? esc(t.url) : 'tool.html?t=' + t.id}"${t.mode === 'out' ? ' target="_blank" rel="noopener"' : ''}>
+      `<a class="tool" href="${t.mode === 'out' ? esc(t.url) : 'tool.html?t=' + t.id}"${t.mode === 'out' ? ' target="_blank" rel="noopener"' : ''}${t.choose ? ` data-choose="${t.id}"` : ''}>
         <div><div class="tool-name">${esc(t.name)}</div><div class="tool-desc">${esc(t.desc)}</div></div>
         <div class="act">${esc(t.action)}</div>
         <div>${t.mode === 'in' ? '<span class="badge b-live">runs inline</span>' : '<span class="badge b-out">opens site</span>'}</div>
@@ -114,7 +168,7 @@
       const half = Math.ceil(groups.length / 2);
       const col = gs => gs.map(g =>
         `<div class="idx-group"><div class="idx-h mono"><b>${esc(g.c.name)}</b><span>${String(g.list.length).padStart(2, '0')}</span></div>
-          ${g.list.map(t => `<a class="idx-row" href="${t.mode === 'out' ? esc(t.url) : 'tool.html?t=' + t.id}"${t.mode === 'out' ? ' target="_blank" rel="noopener"' : ''}>
+          ${g.list.map(t => `<a class="idx-row" href="${t.mode === 'out' ? esc(t.url) : 'tool.html?t=' + t.id}"${t.mode === 'out' ? ' target="_blank" rel="noopener"' : ''}${t.choose ? ` data-choose="${t.id}"` : ''}>
             <span>${esc(t.name)}</span><em>${t.mode === 'in' ? 'inline' : 'opens site'}</em></a>`).join('')}</div>`).join('');
       allMount.innerHTML = `<div>${col(groups.slice(0, half))}</div><div>${col(groups.slice(half))}</div>`;
     };
@@ -203,7 +257,7 @@
         <div class="mono" style="color:var(--signal);margin-bottom:12px">Opens on another site</div>
         <h3 style="font-size:24px;letter-spacing:-.02em;margin-bottom:10px">${esc(t.name)}</h3>
         <p style="color:var(--muted);max-width:46ch;margin:0 auto 24px">${esc(t.desc)} This one is not ours — it opens in a new tab so you can come straight back.</p>
-        <a class="btn btn-sig" href="${esc(t.url)}" target="_blank" rel="noopener">Open ${esc(t.name)} ↗</a>
+        <a class="btn btn-sig" href="${esc(t.url)}" target="_blank" rel="noopener"${t.choose ? ` data-choose="${t.id}"` : ''}>${t.choose ? 'Choose a site' : 'Open ' + esc(t.name)} ↗</a>
         <div class="tiny" style="color:var(--muted);margin-top:18px">${esc(t.url.replace(/^https?:\/\//, ''))}</div>
         ${t.alts && t.alts.length ? `<div class="alt-links">
           <div class="mono">Also worth trying</div>
