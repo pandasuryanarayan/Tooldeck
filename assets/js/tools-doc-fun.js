@@ -112,11 +112,7 @@
         <button class="btn btn-line btn-sm" id="tt-add" type="button">+ Add row</button>
         <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Add as many periods as you need — the × on the right removes one.</span>
       </div>
-      <div class="actions">${F.btn('tt-go', 'Print / Save as PDF')}</div>
-      <div style="margin-top:26px;border-top:1.5px solid var(--ink);padding-top:16px">
-        <div class="mono" style="color:var(--muted);margin-bottom:10px">Preview</div>
-        <div class="grid-preview" id="tt-preview"></div>
-      </div>`;
+      <div class="actions">${F.btn('tt-go', 'Print / Save as PDF')}</div>`;
 
     const rowsBox = $('#tt-rows', root);
 
@@ -129,7 +125,6 @@
       tr.querySelector('.grid-del').addEventListener('click', () => {
         tr.remove();
         if (!$('#tt-rows tr', root)) addRow();      /* never leave the table empty */
-        render();
       });
       rowsBox.appendChild(tr);
       return tr;
@@ -155,19 +150,13 @@
       </div>`;
     };
 
-    const render = () => { $('#tt-preview', root).innerHTML = buildSheet(); };
-
-    rowsBox.addEventListener('input', debounce(render, 180));
-    $('#tt-title', root).addEventListener('input', debounce(render, 180));
     $('#tt-add', root).addEventListener('click', () => {
       const tr = addRow();
       $$('input', tr)[0].focus();
-      render();
     });
     $('#tt-go', root).onclick = () => printHTML(buildSheet());
 
     SAMPLE.forEach(r => addRow(r));
-    render();
   };
 
   /* ---------------- Price List ---------------- */
@@ -189,11 +178,7 @@
         <button class="btn btn-line btn-sm" id="pl-add" type="button">+ Add row</button>
         <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Add as many items as you need — the × on the right removes one.</span>
       </div>
-      <div class="actions">${F.btn('pl-go', 'Print / Save as PDF')}</div>
-      <div style="margin-top:26px;border-top:1.5px solid var(--ink);padding-top:16px">
-        <div class="mono" style="color:var(--muted);margin-bottom:10px">Preview</div>
-        <div class="grid-preview" id="pl-preview"></div>
-      </div>`;
+      <div class="actions">${F.btn('pl-go', 'Print / Save as PDF')}</div>`;
 
     const rowsBox = $('#pl-rows', root);
 
@@ -207,7 +192,6 @@
       tr.querySelector('.grid-del').addEventListener('click', () => {
         tr.remove();
         if (!$('#pl-rows tr', root)) addRow();
-        render();
       });
       rowsBox.appendChild(tr);
       return tr;
@@ -237,19 +221,13 @@
       </div>`;
     };
 
-    const render = () => { $('#pl-preview', root).innerHTML = buildSheet(); };
-
-    rowsBox.addEventListener('input', debounce(render, 180));
-    ['pl-title', 'pl-sub'].forEach(id => $('#' + id, root).addEventListener('input', debounce(render, 180)));
     $('#pl-add', root).addEventListener('click', () => {
       const tr = addRow();
       $$('input', tr)[0].focus();
-      render();
     });
     $('#pl-go', root).onclick = () => printHTML(buildSheet());
 
     SAMPLE.forEach(r => addRow(r));
-    render();
   };
 
   /* ---------------- Certificate / ID Card (print) ---------------- */

@@ -374,8 +374,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .grid-del{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;
   cursor:pointer;padding:7px 9px;border-radius:6px}
 .grid-del:hover{background:#FBE3E1;color:#B42318}
-.grid-preview{border:1px solid var(--line);border-radius:12px;background:#fff;padding:20px;
-  margin-top:0;overflow-x:auto;max-width:100%}
 
 /* ---------- site chooser ---------- */
 .modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
@@ -499,7 +497,6 @@ body.modal-open{overflow:hidden}
   .grid-table.compact .grid-x{width:34px}
   .grid-table.compact .grid-in{padding:9px 8px;font-size:12.5px}
   .grid-table.compact .grid-th{padding:9px 8px;font-size:9px}
-  .grid-preview{padding:14px}
   .modal{padding:14px}
   .modal-panel{padding:20px}
   .modal-panel h2{font-size:21px}
