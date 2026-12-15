@@ -178,6 +178,7 @@ h1.page{font-size:58px;line-height:1.02;letter-spacing:-.035em}
 .chip:hover{border-color:var(--ink);color:var(--ink)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:500}
 .split{display:grid;grid-template-columns:1fr 296px;gap:64px;align-items:start;padding:8px 0 72px}
+.split>*{min-width:0}
 .list-head{display:grid;grid-template-columns:1fr 146px 96px;gap:20px;padding:20px 0 12px;
   border-bottom:1.5px solid var(--ink);color:var(--muted)}
 .tool{display:grid;grid-template-columns:1fr 146px 96px;gap:20px;align-items:center;
@@ -351,6 +352,28 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .contact-line a,.contact-line span:last-child{color:var(--ink);font-size:16px}
 .contact-line a:hover{color:var(--signal)}
 
+/* ---------- timetable grid ---------- */
+.tt-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:16px}
+.tt-table{width:100%;border-collapse:collapse;min-width:660px}
+.tt-th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:400;text-align:left;padding:10px 12px;background:#F5F3EE;
+  border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.tt-th:last-child{border-right:0}
+.tt-table td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.tt-table td:last-child{border-right:0}
+.tt-table tbody tr:last-child td{border-bottom:0}
+.tt-in{width:100%;border:0;background:transparent;font-family:inherit;font-size:14px;
+  padding:11px 12px;outline:none;color:var(--ink);min-width:0}
+.tt-in:focus{background:var(--signal-soft)}
+.tt-in::placeholder{color:#B3B7BE}
+.tt-lead{font-weight:600}
+.tt-xcol{width:42px;text-align:center}
+.tt-del{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;
+  cursor:pointer;padding:7px 9px;border-radius:6px}
+.tt-del:hover{background:#FBE3E1;color:#B42318}
+.tt-preview{border:1px solid var(--line);border-radius:12px;background:#fff;padding:20px;
+  margin-top:0;overflow-x:auto;max-width:100%}
+
 /* ---------- site chooser ---------- */
 .modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
   padding:20px}
@@ -466,6 +489,8 @@ body.modal-open{overflow:hidden}
   .contact-line{flex-direction:column;gap:4px}
   .contact-line .mono{min-width:0}
   /* site chooser */
+  .tt-in{font-size:13px;padding:9px 10px}
+  .tt-preview{padding:14px}
   .modal{padding:14px}
   .modal-panel{padding:20px}
   .modal-panel h2{font-size:21px}

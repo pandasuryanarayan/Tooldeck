@@ -94,27 +94,80 @@
 
   /* ---------------- Timetable ---------------- */
   T['timetable'] = root => {
-    root.innerHTML = `<div class="form-grid">
-      ${F.text('tt-title', 'Heading', 'Class XII-B · Weekly timetable')}
-      ${F.text('tt-periods', 'Periods per day', '7')}
-      <div class="full">${F.area('tt-rows', 'One row per line: Subject | Mon | Tue | Wed | Thu | Fri', 'Maths | Algebra | Geometry | Algebra | Calculus | Revision\nPhysics | Optics | Motion | Optics | Motion | Lab\nEnglish | Prose | Poetry | Prose | Writing | Reading', 6)}</div>
-    </div>
-    <div class="actions">${F.btn('tt-go', 'Print')}</div>
-    <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Each line becomes a row. The first cell is the subject or period label; the rest fill the days in order.</span></div>`;
-    const v = id => ($('#' + id, root).value || '').trim();
-    $('#tt-go', root).onclick = () => {
-      const rows = v('tt-rows').split('\n').map(l => l.split('|').map(s => s.trim())).filter(r => r[0]);
-      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-      printHTML(`<div style="font-family:Inter,Arial,sans-serif;color:#111">
-        <div style="font-size:16pt;font-weight:700">${esc(v('tt-title'))}</div>
-        <table style="width:100%;border-collapse:collapse;margin-top:12pt;font-size:9.5pt">
-          <thead><tr><th style="text-align:left;border:1px solid #111;padding:6pt;background:#F2F0EB;font-size:8pt;letter-spacing:.1em;text-transform:uppercase">Period</th>
-          ${days.map(d => `<th style="border:1px solid #111;padding:6pt;background:#F2F0EB;font-size:8pt;letter-spacing:.1em;text-transform:uppercase">${d}</th>`).join('')}</tr></thead>
-          <tbody>${rows.map(r => `<tr><td style="border:1px solid #999;padding:6pt;font-weight:600">${esc(r[0])}</td>
-            ${days.map((d, i) => `<td style="border:1px solid #999;padding:6pt">${esc(r[i + 1] || '')}</td>`).join('')}</tr>`).join('')}</tbody>
-        </table>
-      </div>`);
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const SAMPLE = [
+      ['Maths', 'Algebra', 'Geometry', 'Algebra', 'Calculus', 'Revision'],
+      ['Physics', 'Optics', 'Motion', 'Optics', 'Motion', 'Lab'],
+      ['English', 'Prose', 'Poetry', 'Prose', 'Writing', 'Reading']
+    ];
+    root.innerHTML = `<div class="form-grid one">
+        ${F.text('tt-title', 'Heading', '', 'Class XII-B · Weekly timetable')}
+      </div>
+      <div class="tt-wrap"><table class="tt-table">
+        <thead><tr><th class="tt-th">Period</th>${DAYS.map(d => `<th class="tt-th">${d}</th>`).join('')}
+        <th class="tt-th tt-xcol"></th></tr></thead>
+        <tbody id="tt-rows"></tbody>
+      </table></div>
+      <div class="row-inline" style="margin-top:12px">
+        <button class="btn btn-line btn-sm" id="tt-add" type="button">+ Add row</button>
+        <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Add as many periods as you need — the × on the right removes one.</span>
+      </div>
+      <div class="actions">${F.btn('tt-go', 'Print / Save as PDF')}</div>
+      <div style="margin-top:26px;border-top:1.5px solid var(--ink);padding-top:16px">
+        <div class="mono" style="color:var(--muted);margin-bottom:10px">Preview</div>
+        <div class="tt-preview" id="tt-preview"></div>
+      </div>`;
+
+    const rowsBox = $('#tt-rows', root);
+
+    const addRow = vals => {
+      const v = vals || ['', '', '', '', '', ''];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><input class="tt-in tt-lead" type="text" placeholder="Period" value="${esc(v[0] || '')}" aria-label="Period"></td>
+        ${DAYS.map((d, i) => `<td><input class="tt-in" type="text" placeholder="${d}" value="${esc(v[i + 1] || '')}" aria-label="${d}"></td>`).join('')}
+        <td class="tt-xcol"><button class="tt-del" type="button" title="Remove this row" aria-label="Remove this row">&times;</button></td>`;
+      tr.querySelector('.tt-del').addEventListener('click', () => {
+        tr.remove();
+        if (!$('#tt-rows tr', root)) addRow();      /* never leave the table empty */
+        render();
+      });
+      rowsBox.appendChild(tr);
+      return tr;
     };
+
+    const readRows = () => $$('#tt-rows tr', root).map(tr => $$('input', tr).map(i => i.value.trim()));
+
+    const buildSheet = () => {
+      const rows = readRows().filter(r => r.some(Boolean));
+      const title = ($('#tt-title', root).value || '').trim();
+      const cell = 'border:1px solid #999;padding:6pt';
+      const head = 'border:1px solid #111;padding:6pt;background:#F2F0EB;font-size:8pt;letter-spacing:.1em;text-transform:uppercase';
+      return `<div style="font-family:Inter,Arial,sans-serif;color:#111">
+        ${title ? `<div style="font-size:16pt;font-weight:700;margin-bottom:10pt">${esc(title)}</div>` : ''}
+        <table style="width:100%;border-collapse:collapse;font-size:9.5pt">
+          <thead><tr><th style="text-align:left;${head}">Period</th>
+          ${DAYS.map(d => `<th style="${head}">${d}</th>`).join('')}</tr></thead>
+          <tbody>${rows.length
+            ? rows.map(r => `<tr><td style="${cell};font-weight:600">${esc(r[0])}</td>
+              ${DAYS.map((d, i) => `<td style="${cell}">${esc(r[i + 1] || '')}</td>`).join('')}</tr>`).join('')
+            : `<tr><td colspan="6" style="${cell};padding:14pt;color:#777">Fill a row above and it appears here.</td></tr>`}</tbody>
+        </table>
+      </div>`;
+    };
+
+    const render = () => { $('#tt-preview', root).innerHTML = buildSheet(); };
+
+    rowsBox.addEventListener('input', debounce(render, 180));
+    $('#tt-title', root).addEventListener('input', debounce(render, 180));
+    $('#tt-add', root).addEventListener('click', () => {
+      const tr = addRow();
+      $$('input', tr)[0].focus();
+      render();
+    });
+    $('#tt-go', root).onclick = () => printHTML(buildSheet());
+
+    SAMPLE.forEach(r => addRow(r));
+    render();
   };
 
   /* ---------------- Price List ---------------- */
