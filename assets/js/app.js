@@ -205,6 +205,11 @@
         <p style="color:var(--muted);max-width:46ch;margin:0 auto 24px">${esc(t.desc)} This one is not ours — it opens in a new tab so you can come straight back.</p>
         <a class="btn btn-sig" href="${esc(t.url)}" target="_blank" rel="noopener">Open ${esc(t.name)} ↗</a>
         <div class="tiny" style="color:var(--muted);margin-top:18px">${esc(t.url.replace(/^https?:\/\//, ''))}</div>
+        ${t.alts && t.alts.length ? `<div class="alt-links">
+          <div class="mono">Also worth trying</div>
+          ${t.alts.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">
+            <b>${esc(a.name)}</b><span>${esc(a.note || '')}</span><em>↗</em></a>`).join('')}
+        </div>` : ''}
       </div>`;
     } else if (typeof T[t.id] === 'function') {
       toolMount.innerHTML = '<div class="tool-panel"></div>';
