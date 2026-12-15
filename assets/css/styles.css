@@ -145,21 +145,21 @@ h2{font-size:42px;line-height:1.05;letter-spacing:-.032em;font-weight:700}
 
 /* ---------- footer ---------- */
 .foot{background:var(--night);color:var(--night-muted);padding:64px 0 0;font-size:14.5px}
-.foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1.3fr;gap:40px}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.7fr;gap:40px}
 .foot .brand{color:#fff;margin-bottom:14px}
 .foot-brand p{max-width:30ch;line-height:1.6}
 .foot-col h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
   text-transform:uppercase;color:#fff;font-weight:500;margin-bottom:16px}
 .foot-col a{display:block;padding:5px 0;color:var(--night-muted)}
 .foot-col a:hover{color:#fff}
-.news{display:flex;margin-top:12px;border:1px solid var(--night-line);border-radius:8px;
-  overflow:hidden;background:#14171C}
-.news input{flex:1;border:0;background:transparent;height:38px;padding:0 12px;color:#fff;
-  font-family:inherit;font-size:13px;outline:none;min-width:0}
-.news button{height:38px;padding:0 14px;border:0;background:var(--lime);color:#0E1014;
-  font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.foot-mail{display:inline-block;margin-top:6px;color:var(--lime);
+  font-family:var(--mono);font-size:12px;letter-spacing:.01em;border-bottom:1px solid var(--night-line);
+  padding-bottom:2px;word-break:normal;overflow-wrap:break-word}
+.foot-mail:hover{border-bottom-color:var(--lime)}
 .legal{margin-top:56px;border-top:1px solid var(--night-line);padding:20px 0 26px;
-  display:flex;justify-content:space-between;font-size:13px}
+  display:flex;justify-content:space-between;font-size:13px;gap:16px}
+.legal a{color:var(--night-muted);border-bottom:1px solid transparent}
+.legal a:hover{color:#fff;border-bottom-color:var(--night-muted)}
 
 /* ---------- page head ---------- */
 .crumb{display:flex;gap:10px;color:var(--muted);padding:32px 0 0;flex-wrap:wrap}
@@ -311,6 +311,30 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
   letter-spacing:.06em;flex:none}
 .empty{padding:60px 0;color:var(--muted);font-size:16px}
 
+/* ---------- legal page ---------- */
+.legal-grid{display:grid;grid-template-columns:200px 1fr;gap:64px;padding:8px 0 80px;align-items:start}
+.legal-nav{position:sticky;top:24px;display:flex;flex-direction:column;gap:10px;
+  border-top:1.5px solid var(--ink);padding-top:16px}
+.legal-nav a{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.legal-nav a:hover{color:var(--signal)}
+.prose{max-width:72ch}
+.legal-sec{padding:6px 0 34px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.legal-sec:last-child{border-bottom:0;margin-bottom:0}
+.prose h2{font-size:28px;letter-spacing:-.03em;margin-bottom:16px;display:flex;gap:14px}
+.prose h3{font-size:16.5px;font-weight:600;letter-spacing:-.01em;margin:26px 0 8px}
+.prose p{color:var(--muted);font-size:16px;margin-bottom:14px;line-height:1.65}
+.prose ul{color:var(--muted);font-size:16px;margin:0 0 16px 20px;line-height:1.65}
+.prose li{margin-bottom:8px}
+.prose b,.prose strong{color:var(--ink);font-weight:600}
+.prose code{font-family:var(--mono);font-size:13px;background:#ECE9E2;padding:2px 5px;border-radius:4px}
+.prose a{color:var(--signal)}
+.prose a:hover{text-decoration:underline}
+.contact-line{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--line);
+  padding:10px 0;margin-bottom:0}
+.contact-line .mono{color:var(--muted);min-width:90px}
+.contact-line a,.contact-line span:last-child{color:var(--ink);font-size:16px}
+.contact-line a:hover{color:var(--signal)}
+
 /* ---------- print ---------- */
 .print-sheet{display:none}
 @media print{
@@ -338,6 +362,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
   .cat-row{grid-template-columns:40px 1fr 60px;gap:16px}
   .cat-samp,.cat-go{display:none}
   .idx-grid{grid-template-columns:1fr;gap:0}
+  .legal-grid{grid-template-columns:1fr;gap:28px}
+  .legal-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:18px}
 }
 @media(max-width:640px){
   .wrap{padding:0 20px}

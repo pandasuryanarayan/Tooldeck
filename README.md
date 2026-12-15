@@ -25,6 +25,7 @@ python3 -m http.server 8000
 | `all-tools.html` | The whole index with filter chips and a live filter field |
 | `category.html?c=<slug>` | One category: `generators`, `converters`, `calculators`, `design`, `developer`, `document`, `fun`, `study` |
 | `tool.html?t=<id>` | One tool, rendered from the registry |
+| `legal.html` | Privacy, terms and contact, plus how to submit a tool |
 | `assets/css/styles.css` | All the styling. Design tokens are the custom properties at the top |
 | `assets/css/fonts.css` | Inter + JetBrains Mono, base64-embedded so the site works offline |
 | `assets/js/data.js` | **The registry** — every tool and category on the site comes from this one file |
@@ -90,6 +91,8 @@ Responsive at 1000px and 640px; the header collapses to a menu button under 640.
 ## Licence
 
 MIT for the code. The tool descriptions and copy are yours to change.
+
+Built in Mumbai by [Suryanarayan Panda](mailto:psuryanarayan94@rediffmail.com).
 
 ## Keywords
 
