@@ -256,6 +256,90 @@
     };
   };
 
+  /* ---------------- ID Card Sheet ---------------- */
+  T['id-card-sheet'] = root => {
+    const SAMPLE = [
+      ['Aarav Sharma', 'Class VIII-A', 'TD-2601'], ['Ira Nair', 'Class VIII-A', 'TD-2602'],
+      ['Kabir Reddy', 'Class VIII-A', 'TD-2603'], ['Meera Patel', 'Class VIII-A', 'TD-2604'],
+      ['Vivaan Das', 'Class VIII-A', 'TD-2605'], ['Anaya Bose', 'Class VIII-A', 'TD-2606'],
+      ['Reyansh Rao', 'Class VIII-A', 'TD-2607'], ['Saanvi Iyer', 'Class VIII-A', 'TD-2608']
+    ];
+    root.innerHTML = `<div class="form-grid">
+        ${F.text('ids-org', 'Organisation', '', 'Greenwood Public School')}
+        ${F.color('ids-color', 'Accent', '#1447E6')}
+      </div>
+      <div class="grid-wrap"><table class="grid-table compact">
+        <thead><tr><th class="grid-th">Name</th><th class="grid-th grid-narrow">Class / role</th>
+        <th class="grid-th grid-narrow">Card no.</th><th class="grid-th grid-x"></th></tr></thead>
+        <tbody id="ids-rows"></tbody>
+      </table></div>
+      <div class="row-inline" style="margin-top:12px">
+        <button class="btn btn-line btn-sm" id="ids-add" type="button">+ Add person</button>
+        <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Eight cards fit on one A4 sheet — add as many people as you need.</span>
+      </div>
+      <div class="actions">${F.btn('ids-go', 'Print / Save as PDF')}</div>
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Cards print two across with dashed cut lines and an empty photo box. Set your printer to A4 portrait with default margins.</span></div>`;
+
+    const rowsBox = $('#ids-rows', root);
+
+    const addRow = vals => {
+      const v = vals || ['', '', ''];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><input class="grid-in grid-lead" type="text" placeholder="Aarav Sharma" value="${esc(v[0] || '')}" aria-label="Name"></td>
+        <td><input class="grid-in" type="text" placeholder="Class VIII-A" value="${esc(v[1] || '')}" aria-label="Class or role"></td>
+        <td><input class="grid-in" type="text" placeholder="TD-2601" value="${esc(v[2] || '')}" aria-label="Card number"></td>
+        <td class="grid-x"><button class="grid-del" type="button" title="Remove this row" aria-label="Remove this row">&times;</button></td>`;
+      tr.querySelector('.grid-del').addEventListener('click', () => {
+        tr.remove();
+        if (!$('#ids-rows tr', root)) addRow();
+      });
+      rowsBox.appendChild(tr);
+      return tr;
+    };
+
+    const readRows = () => $$('#ids-rows tr', root).map(tr => $$('input', tr).map(i => i.value.trim()));
+
+    const card = (r, org, colour) => `<div style="border:1px dashed #999;border-radius:3mm;height:44mm;
+        padding:4mm;overflow:hidden;box-sizing:border-box;page-break-inside:avoid;
+        display:flex;flex-direction:column">
+        <div style="background:${colour};color:#fff;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;
+          padding:2mm 3mm;border-radius:2mm;margin:-4mm -4mm 3mm;white-space:nowrap;overflow:hidden;
+          text-overflow:ellipsis">${esc(org)}</div>
+        <div style="display:flex;gap:3mm;align-items:flex-start">
+          <div style="width:16mm;height:19mm;background:#F2F0EB;border:1px solid #DDD;border-radius:1mm;flex:none"></div>
+          <div style="min-width:0">
+            <div style="font-size:9.5pt;font-weight:700;line-height:1.25;overflow:hidden">${esc(r[0])}</div>
+            <div style="font-size:7pt;color:#555;margin-top:1mm">${esc(r[1])}</div>
+            <div style="font-size:7pt;font-family:'JetBrains Mono',monospace;color:#333;margin-top:2.5mm">${esc(r[2])}</div>
+          </div>
+        </div>
+      </div>`;
+
+    const buildSheet = () => {
+      const rows = readRows().filter(r => r.some(Boolean));
+      const org = ($('#ids-org', root).value || '').trim();
+      const colour = $('#ids-color', root).value || '#1447E6';
+      if (!rows.length) {
+        return `<div style="font-family:Inter,Arial,sans-serif;color:#777;font-size:11pt;padding:10mm 0">
+          Fill a row above and the cards appear here.</div>`;
+      }
+      const pages = [];
+      for (let i = 0; i < rows.length; i += 8) pages.push(rows.slice(i, i + 8));
+      return `<div style="font-family:Inter,Arial,sans-serif;color:#111">${pages.map((p, i) => `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm;${i < pages.length - 1 ? 'page-break-after:always;' : ''}">
+          ${p.map(r => card(r, org, colour)).join('')}
+        </div>`).join('')}</div>`;
+    };
+
+    $('#ids-add', root).addEventListener('click', () => {
+      const tr = addRow();
+      $$('input', tr)[0].focus();
+    });
+    $('#ids-go', root).onclick = () => printHTML(buildSheet());
+
+    SAMPLE.forEach(r => addRow(r));
+  };
+
   /* ---------------- Decision Wheel ---------------- */
   T['decision-wheel'] = root => {
     root.innerHTML = `<div class="form-grid one">

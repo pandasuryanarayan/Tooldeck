@@ -1,14 +1,14 @@
 # ToolDeck
 
-**75 free online tools in one place — 70 of them run entirely in your browser.**
+**76 free online tools in one place — 71 of them run entirely in your browser.**
 
 A directory of small web utilities: QR code generator, barcode generator, GST calculator, EMI and
 SIP calculators, income tax calculator, image resizer, image compressor, image to PDF converter,
 resume builder, invoice generator, certificate maker, JSON formatter, Base64 converter, unit
-converter, word counter, password generator, CSS gradient and box-shadow generators, and 55 more.
+converter, word counter, password generator, CSS gradient and box-shadow generators, and 56 more.
 No accounts, no uploads, no backend, no build step — plain HTML, CSS and JavaScript.
 
-**70 of the 75 tools run right in the page**; the other 5 hand you to a site that does the job
+**71 of the 76 tools run right in the page**; the other 5 hand you to a site that does the job
 properly. Nothing you type or upload is ever sent to a server.
 
 Live: open `index.html`, or serve the folder with any static server.
@@ -61,7 +61,7 @@ means editing a second place.
 
 ## Things worth knowing
 
-- **Privacy is the point.** The 70 inline tools do their work on data in your browser. Files are
+- **Privacy is the point.** The 71 inline tools do their work on data in your browser. Files are
   read with `FileReader`, drawn on a `<canvas>`, and downloaded with `toBlob`. Nothing is posted
   anywhere. The password generator uses `crypto.getRandomValues`, not `Math.random`.
 - **QR codes are written from the spec**, not a library: byte mode, error correction level M,
