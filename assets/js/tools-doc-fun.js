@@ -180,7 +180,7 @@
       });
       c.beginPath(); c.arc(cx, cy, 34, 0, 7); c.fillStyle = '#fff'; c.fill();
       c.strokeStyle = '#12141A'; c.lineWidth = 2; c.stroke();
-      c.beginPath(); c.moveTo(cx, 16); c.lineTo(cx - 14, -6); c.lineTo(cx + 14, -6); c.closePath();
+      c.beginPath(); c.moveTo(cx, 36); c.lineTo(cx - 14, 4); c.lineTo(cx + 14, 4); c.closePath();
       c.fillStyle = '#12141A'; c.fill();
     };
     const spin = () => {
@@ -198,7 +198,10 @@
         else {
           spinning = false;
           const step = Math.PI * 2 / list.length;
-          const norm = ((-angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          /* slices run clockwise from `angle`; the pointer sits at the top (3π/2 in
+             canvas angles), so measure the offset from there, not from 3 o'clock */
+          const pointer = Math.PI * 1.5;
+          const norm = (((pointer - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
           const idx = Math.floor(norm / step) % list.length;
           $('#dw-out', root).textContent = list[idx];
         }
@@ -206,7 +209,10 @@
       requestAnimationFrame(tick);
     };
     $('#dw-go', root).onclick = spin;
-    $('#dw-opts', root).addEventListener('input', debounce(draw, 300));
+    $('#dw-opts', root).addEventListener('input', debounce(() => {
+      $('#dw-out', root).textContent = '—';   /* the old winner no longer applies */
+      draw();
+    }, 300));
     draw();
   };
 
