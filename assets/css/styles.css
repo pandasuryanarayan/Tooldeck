@@ -438,7 +438,7 @@ body.modal-open{overflow:hidden}
   .print-sheet{display:block !important;position:static;color:#000;
     font-family:'Inter',Georgia,serif}
   .print-sheet .ps-page{padding:0;margin:0 auto;max-width:190mm}
-  @page{margin:14mm}
+  @page{size:A4;margin:10mm}
 }
 
 /* ---------- responsive ---------- */

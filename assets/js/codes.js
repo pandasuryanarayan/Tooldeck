@@ -294,6 +294,65 @@ const QR = (function () {
 })();
 
 
+/* ---------------- Code 39 (letters, digits and a few symbols) ---------------- */
+const CODE39 = (function () {
+  /* 9 elements per character, alternating bar/space starting with a bar.
+     1 = narrow, 3 = wide. Index order: 0-9, A-Z, -, ., space, $, /, +, %, then * */
+  const CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%';
+  const P = [
+    [1,1,1,3,3,1,3,1,1],[3,1,1,3,1,1,1,1,3],[1,1,3,3,1,1,1,1,3],[3,1,3,3,1,1,1,1,1],
+    [1,1,1,3,3,1,1,1,3],[3,1,1,3,3,1,1,1,1],[1,1,3,3,3,1,1,1,1],[1,1,1,3,1,1,3,1,3],
+    [3,1,1,3,1,1,3,1,1],[1,1,3,3,1,1,3,1,1],
+    [3,1,1,1,1,3,1,1,3],[1,1,3,1,1,3,1,1,3],[3,1,3,1,1,3,1,1,1],[1,1,1,1,3,3,1,1,3],
+    [3,1,1,1,3,3,1,1,1],[1,1,3,1,3,3,1,1,1],[1,1,1,1,1,3,3,1,3],[3,1,1,1,1,3,3,1,1],
+    [1,1,3,1,1,3,3,1,1],[1,1,1,1,3,3,3,1,1],
+    [3,1,1,1,1,1,1,3,3],[1,1,3,1,1,1,1,3,3],[3,1,3,1,1,1,1,3,1],[1,1,1,1,3,1,1,3,3],
+    [3,1,1,1,3,1,1,3,1],[1,1,3,1,3,1,1,3,1],[1,1,1,1,1,1,3,3,3],[3,1,1,1,1,1,3,3,1],
+    [1,1,3,1,1,1,3,3,1],[1,1,1,1,3,1,3,3,1],
+    [3,3,1,1,1,1,1,1,3],[1,3,3,1,1,1,1,1,3],[3,3,3,1,1,1,1,1,1],[1,3,1,1,3,1,1,1,3],
+    [3,3,1,1,3,1,1,1,1],[1,3,3,1,3,1,1,1,1],
+    [1,3,1,1,1,1,3,1,3],[3,3,1,1,1,1,3,1,1],[1,3,3,1,1,1,3,1,1],[1,3,1,3,1,3,1,1,1],
+    [1,3,1,3,1,1,1,3,1],[1,3,1,1,1,3,1,3,1],[1,1,1,3,1,3,1,3,1],
+    [1,3,1,1,3,1,3,1,1]                                    /* * start / stop */
+  ];
+  const START = 43;
+
+  function widths(text) {
+    const clean = String(text || '').toUpperCase().split('').filter(c => CHARSET.indexOf(c) >= 0).join('');
+    if (!clean) return null;
+    const out = [];
+    const push = i => P[i].forEach(w => out.push(w));
+    push(START); out.push(1);                    /* start, then a narrow gap */
+    for (const ch of clean) { push(CHARSET.indexOf(ch)); out.push(1); }
+    push(START);
+    return { bars: out, text: clean };
+  }
+
+  function toCanvas(text, opts) {
+    opts = opts || {};
+    const enc = widths(text);
+    if (!enc) return null;
+    const mod = opts.module || 2, h = opts.height || 70, pad = opts.pad || 8;
+    const total = enc.bars.reduce((a, b) => a + b, 0) * mod;
+    const cv = document.createElement('canvas');
+    cv.width = total + pad * 2;
+    cv.height = h + pad * 2;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, cv.width, cv.height);
+    c.fillStyle = '#000000';
+    let x = pad;
+    enc.bars.forEach((w, i) => {
+      const bw = w * mod;
+      if (i % 2 === 0) c.fillRect(x, pad, bw, h);      /* even index = bar */
+      x += bw;
+    });
+    return cv;
+  }
+
+  return { widths, toCanvas, ok: t => !!widths(t) };
+})();
+
+
 /* ---------------- EAN-13 / EAN-8 / UPC-A ---------------- */
 const EAN = (function () {
   const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];

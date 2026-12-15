@@ -312,7 +312,7 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
       </div>
 
       <div class="actions">${F.btn('ids-go', 'Print / Save as PDF')}</div>
-      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Photos are shrunk to card size when you upload them, so a full class stays light. Tap a photo to re-crop it. Barcodes need a numeric card number (7, 8, 11, 12 or 13 digits); QR codes take any text. If the colour prints white, turn on <b>Background graphics</b> in the print dialog.</span></div>`;
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Photos are shrunk to card size when you upload them, so a full class stays light. Tap a photo to re-crop it. Barcodes are Code 39, so letters, digits and - . / + are all fine; QR codes take any text. If the colour prints white, turn on <b>Background graphics</b> in the print dialog.</span></div>`;
 
     const rowsBox = $('#ids-rows', root);
     let logo = '';
@@ -493,11 +493,10 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
 
     /* ---------- codes ---------- */
     const barcodeFor = no => {
-      const digits = (no || '').replace(/\D/g, '');
-      if (![7, 8, 11, 12, 13].includes(digits.length)) return '';
+      if (!no) return '';
       try {
-        const code = digits.length >= 12 ? digits : EAN.withCheck(digits);
-        return EAN.toCanvas(code, { module: 2, height: 60, pad: 6, text: false }).toDataURL('image/png');
+        const cv = CODE39.toCanvas(no, { module: 2, height: 60, pad: 6 });
+        return cv ? cv.toDataURL('image/png') : '';
       } catch (e) { return ''; }
     };
     const qrFor = text => {
@@ -566,7 +565,7 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
       const pages = [];
       for (let i = 0; i < people.length; i += cfg.per) pages.push(people.slice(i, i + cfg.per));
       return `<div style="font-family:Inter,Arial,sans-serif;color:#111">${pages.map((page, i) => `
-        <div style="display:grid;grid-template-columns:repeat(${cfg.cols},max-content);gap:4mm;
+        <div style="display:grid;grid-template-columns:repeat(${cfg.cols},max-content);gap:3mm;
           justify-content:start;${i < pages.length - 1 ? 'page-break-after:always;' : ''}">
           ${page.map(p => cardHTML(p, {
             ...opt,
