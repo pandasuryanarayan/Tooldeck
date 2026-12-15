@@ -372,6 +372,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .grid-in::placeholder{color:#B3B7BE}
 .grid-lead{font-weight:600}
 .grid-x{width:42px;text-align:center}
+.grid-photo{width:52px;text-align:center;padding:4px}
+.photo-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  overflow:hidden;color:var(--muted);vertical-align:middle}
+.photo-btn:hover{border-color:var(--ink);color:var(--ink)}
+.photo-btn.has-photo{border-color:var(--ink);padding:0}
+.photo-btn img{width:100%;height:100%;object-fit:cover;display:block}
 .grid-del{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;
   cursor:pointer;padding:7px 9px;border-radius:6px}
 .grid-del:hover{background:#FBE3E1;color:#B42318}
@@ -497,8 +504,10 @@ body.modal-open{overflow:hidden}
   .grid-in{font-size:13px;padding:9px 10px}
   /* the price list only has three columns, so it can fit a phone without scrolling */
   .grid-table.compact{min-width:0}
-  .grid-table.compact .grid-narrow{width:70px}
-  .grid-table.compact .grid-x{width:34px}
+  .grid-table.compact .grid-narrow{width:62px}
+  .grid-table.compact .grid-x{width:30px}
+  .grid-table.compact .grid-photo{width:38px;padding:3px}
+  .grid-table.compact .photo-btn{width:28px;height:28px}
   .grid-table.compact .grid-in{padding:9px 8px;font-size:12.5px}
   .grid-table.compact .grid-th{padding:9px 8px;font-size:9px}
   .modal{padding:14px}

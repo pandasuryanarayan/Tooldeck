@@ -270,7 +270,8 @@
       </div>
       <div class="grid-wrap"><table class="grid-table compact">
         <thead><tr><th class="grid-th">Name</th><th class="grid-th grid-narrow">Class / role</th>
-        <th class="grid-th grid-narrow">Card no.</th><th class="grid-th grid-x"></th></tr></thead>
+        <th class="grid-th grid-narrow">Card no.</th><th class="grid-th grid-photo">Photo</th>
+        <th class="grid-th grid-x"></th></tr></thead>
         <tbody id="ids-rows"></tbody>
       </table></div>
       <div class="row-inline" style="margin-top:12px">
@@ -278,7 +279,7 @@
         <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Eight cards fit on one A4 sheet — add as many people as you need.</span>
       </div>
       <div class="actions">${F.btn('ids-go', 'Print / Save as PDF')}</div>
-      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Cards print two across with dashed cut lines and an empty photo box. Set your printer to A4 portrait with default margins. If the colour bar comes out white, turn on <b>Background graphics</b> in the print dialog — browsers leave it off by default.</span></div>`;
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Tap the camera on any row to add that person's photo — it prints inside the card's photo box. Set your printer to A4 portrait with default margins. If the colour bar comes out white, turn on <b>Background graphics</b> in the print dialog — browsers leave it off by default.</span></div>`;
 
     const rowsBox = $('#ids-rows', root);
 
@@ -288,16 +289,39 @@
       tr.innerHTML = `<td><input class="grid-in grid-lead" type="text" placeholder="Aarav Sharma" value="${esc(v[0] || '')}" aria-label="Name"></td>
         <td><input class="grid-in" type="text" placeholder="Class VIII-A" value="${esc(v[1] || '')}" aria-label="Class or role"></td>
         <td><input class="grid-in" type="text" placeholder="TD-2601" value="${esc(v[2] || '')}" aria-label="Card number"></td>
+        <td class="grid-photo">
+          <button class="photo-btn" type="button" title="Add or change the photo" aria-label="Add or change the photo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-1l.5-.8A1.5 1.5 0 0 1 10.2 3h3.6a1.5 1.5 0 0 1 1.3.7l.5.9a2 2 0 0 0 1.7 1h1.2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/>
+              <circle cx="12" cy="12.5" r="3.4"/>
+            </svg>
+          </button>
+          <input class="photo-in" type="file" accept="image/*" hidden>
+        </td>
         <td class="grid-x"><button class="grid-del" type="button" title="Remove this row" aria-label="Remove this row">&times;</button></td>`;
       tr.querySelector('.grid-del').addEventListener('click', () => {
         tr.remove();
         if (!$('#ids-rows tr', root)) addRow();
       });
+      /* the photo lives on the row, not in an input, so it travels to the card */
+      const btn = tr.querySelector('.photo-btn'), file = tr.querySelector('.photo-in');
+      btn.addEventListener('click', () => file.click());
+      file.addEventListener('change', async e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        tr._photo = await readAsDataURL(f);
+        btn.innerHTML = `<img src="${tr._photo}" alt="">`;
+        btn.classList.add('has-photo');
+      });
       rowsBox.appendChild(tr);
       return tr;
     };
 
-    const readRows = () => $$('#ids-rows tr', root).map(tr => $$('input', tr).map(i => i.value.trim()));
+    const readRows = () => $$('#ids-rows tr', root).map(tr => {
+      const v = $$('input:not([type=file])', tr).map(i => i.value.trim());
+      return { name: v[0] || '', role: v[1] || '', no: v[2] || '', photo: tr._photo || '' };
+    });
 
     const card = (r, org, colour) => `<div style="border:1px dashed #999;border-radius:3mm;height:44mm;
         padding:4mm;overflow:hidden;box-sizing:border-box;page-break-inside:avoid;
@@ -307,17 +331,19 @@
             font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(org)}</div>
         </div>
         <div style="display:flex;gap:3mm;align-items:flex-start">
-          <div style="width:16mm;height:19mm;background:#F2F0EB;border:1px solid #DDD;border-radius:1mm;flex:none"></div>
+          ${r.photo
+            ? `<img src="${r.photo}" alt="" style="width:16mm;height:19mm;object-fit:cover;border:1px solid #DDD;border-radius:1mm;flex:none">`
+            : `<div style="width:16mm;height:19mm;background:#F2F0EB;border:1px solid #DDD;border-radius:1mm;flex:none"></div>`}
           <div style="min-width:0">
-            <div style="font-size:9.5pt;font-weight:700;line-height:1.25;overflow:hidden">${esc(r[0])}</div>
-            <div style="font-size:7pt;color:#555;margin-top:1mm">${esc(r[1])}</div>
-            <div style="font-size:7pt;font-family:'JetBrains Mono',monospace;color:#333;margin-top:2.5mm">${esc(r[2])}</div>
+            <div style="font-size:9.5pt;font-weight:700;line-height:1.25;overflow:hidden">${esc(r.name)}</div>
+            <div style="font-size:7pt;color:#555;margin-top:1mm">${esc(r.role)}</div>
+            <div style="font-size:7pt;font-family:'JetBrains Mono',monospace;color:#333;margin-top:2.5mm">${esc(r.no)}</div>
           </div>
         </div>
       </div>`;
 
     const buildSheet = () => {
-      const rows = readRows().filter(r => r.some(Boolean));
+      const rows = readRows().filter(r => r.name || r.role || r.no);
       const org = ($('#ids-org', root).value || '').trim();
       const colour = $('#ids-color', root).value || '#1447E6';
       if (!rows.length) {
