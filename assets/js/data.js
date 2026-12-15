@@ -172,7 +172,7 @@ const TOOLS = [
     desc:'A week of periods as a grid you can pin to a wall.' },
   { id:'price-list', name:'Price List Maker', cat:'document', mode:'in', action:'Print',
     desc:'Item, rate and unit, printed as a clean list.' },
-  { id:'certificate-print', name:'Certificate — A4 Print', cat:'document', mode:'in', action:'Print',
+  { id:'certificate-print', name:'Certificate', cat:'document', mode:'in', action:'Print',
     desc:'A printable A4 certificate with a double border, the recipient and a signature line.' },
   { id:'id-card-sheet', name:'ID Card Sheet Maker', cat:'document', mode:'in', action:'Print',
     desc:'Fill a list of names and print eight ID cards on one A4 sheet, ready to cut.' },
