@@ -278,7 +278,7 @@
         <span class="tiny" style="color:var(--muted);text-transform:none;letter-spacing:0">Eight cards fit on one A4 sheet — add as many people as you need.</span>
       </div>
       <div class="actions">${F.btn('ids-go', 'Print / Save as PDF')}</div>
-      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Cards print two across with dashed cut lines and an empty photo box. Set your printer to A4 portrait with default margins.</span></div>`;
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Cards print two across with dashed cut lines and an empty photo box. Set your printer to A4 portrait with default margins. If the colour bar comes out white, turn on <b>Background graphics</b> in the print dialog — browsers leave it off by default.</span></div>`;
 
     const rowsBox = $('#ids-rows', root);
 
@@ -302,9 +302,10 @@
     const card = (r, org, colour) => `<div style="border:1px dashed #999;border-radius:3mm;height:44mm;
         padding:4mm;overflow:hidden;box-sizing:border-box;page-break-inside:avoid;
         display:flex;flex-direction:column">
-        <div style="background:${colour};color:#fff;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;
-          padding:2mm 3mm;border-radius:2mm;margin:-4mm -4mm 3mm;white-space:nowrap;overflow:hidden;
-          text-overflow:ellipsis">${esc(org)}</div>
+        <div style="border-top:2.5mm solid ${colour};padding-top:2mm;margin-bottom:2.5mm">
+          <div style="color:${colour};font-size:7pt;letter-spacing:.12em;text-transform:uppercase;
+            font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(org)}</div>
+        </div>
         <div style="display:flex;gap:3mm;align-items:flex-start">
           <div style="width:16mm;height:19mm;background:#F2F0EB;border:1px solid #DDD;border-radius:1mm;flex:none"></div>
           <div style="min-width:0">
