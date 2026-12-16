@@ -273,6 +273,9 @@
         ${F.sel('ids-layout', 'Card layout', [['portrait', 'Portrait — 9 per A4'], ['landscape', 'Landscape — 8 per A4']])}
         ${F.sel('ids-style', 'Colour style', [['strip', 'Strip along the top'], ['full', 'Whole card in the colour']])}
         ${F.num('ids-copies', 'Copies of each card', 1, 1, 30, 1)}
+        <div class="f"><span>Back side</span>
+          <label class="check"><input type="checkbox" id="ids-back"> Print a back side for each card</label>
+        </div>
         <div class="f"><span>Logo (optional)</span>
           <div class="row-inline">
             <button class="btn btn-line btn-sm" id="ids-logo-btn" type="button">Choose logo</button>
@@ -289,6 +292,10 @@
         </div>
       </div>
 
+      <div class="form-grid" id="ids-back-fields" hidden style="margin-top:16px">
+        <div class="full">${F.area('ids-address', 'Address / contact block (back side)', 'Greenwood Public School, Plot 12, Sector 5, Navi Mumbai 400703 · +91 22 4000 1234', 3, '')}</div>
+        <div class="full">${F.area('ids-notes', 'Back notes — rules, emergency contact, anything else', 'If found, please return to the address above.\nThis card is the property of the school and is not transferable.', 3, '')}</div>
+      </div>
       <div class="row-inline" style="margin-top:26px;gap:10px">
         <button class="btn btn-line btn-sm" id="ids-add" type="button">+ Add person</button>
         <button class="btn btn-line btn-sm" id="ids-import-btn" type="button">Import a list</button>
@@ -507,12 +514,14 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
     };
 
     /* ---------- the printed card ---------- */
-    const cardHTML = (p, o) => {
+    const cardHTML = (p, o, side) => {
       const portrait = o.layout === 'portrait';
       const full = o.style === 'full';
       const ink = full ? '#fff' : '#111';
       const sub = full ? 'rgba(255,255,255,.82)' : '#555';
       const faint = full ? 'rgba(255,255,255,.72)' : '#777';
+      const rule = full ? 'rgba(255,255,255,.65)' : '#999';
+
       const photoBox = (w, h) => p.photo
         ? `<img src="${p.photo}" alt="" style="width:${w};height:${h};object-fit:cover;border:1px solid ${full ? '#fff' : '#DDD'};border-radius:1mm;flex:none">`
         : `<div style="width:${w};height:${h};background:${full ? 'rgba(255,255,255,.22)' : '#F2F0EB'};border:1px solid ${full ? 'rgba(255,255,255,.5)' : '#DDD'};border-radius:1mm;flex:none"></div>`;
@@ -520,12 +529,12 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
         ? `<span style="background:#fff;border-radius:1mm;padding:.6mm 1mm;display:inline-flex;flex:none">
              <img src="${o.logo}" alt="" style="height:5mm;max-width:10mm;object-fit:contain"></span>`
         : '';
-      const detail = `
-          ${p.name ? `<div style="font-size:${portrait ? '10pt' : '9pt'};font-weight:700;line-height:1.2;overflow:hidden;color:${ink}">${esc(p.name)}</div>` : ''}
-          ${p.role ? `<div style="font-size:6.5pt;color:${sub};margin-top:.8mm">${esc(p.role)}</div>` : ''}
-          ${o.tag ? `<div style="font-size:6pt;color:${faint};margin-top:.6mm">${esc(o.tag)}</div>` : ''}
-          ${p.no ? `<div style="font-size:6.5pt;font-family:'JetBrains Mono',monospace;margin-top:1.4mm;color:${ink}">${esc(p.no)}</div>` : ''}
-          ${p.contact ? `<div style="font-size:6pt;color:${sub};margin-top:.8mm">${esc(p.contact)}</div>` : ''}`;
+      const band = `<div style="${full ? 'margin-bottom:' + (portrait ? '3mm' : '2mm') : 'border-top:2.5mm solid ' + o.colour + ';padding-top:1.5mm;margin-bottom:' + (portrait ? '3mm' : '2mm')};
+            display:flex;align-items:center;gap:2mm">
+          ${logoImg}
+          <div style="color:${full ? '#fff' : o.colour};font-size:6.5pt;font-weight:700;letter-spacing:.08em;
+            text-transform:uppercase;line-height:1.15;overflow:hidden;flex:1">${esc(o.org)}</div>
+        </div>`;
       const codes = (o.qr || o.bar)
         ? `<div style="${full ? 'background:#fff;border-radius:1.2mm;padding:1.2mm;' : ''}display:flex;
              align-items:center;gap:2mm;margin-top:${portrait ? '2.5mm' : '1.5mm'};
@@ -533,66 +542,92 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
              ${o.qr ? `<img src="${o.qr}" alt="" style="width:11mm;height:11mm">` : ''}
              ${o.bar ? `<img src="${o.bar}" alt="" style="height:7mm;max-width:24mm">` : ''}
            </div>` : '';
-      const sign = o.sign
-        ? `<div style="border-top:.3mm solid ${full ? 'rgba(255,255,255,.65)' : '#999'};margin-top:auto;
-             padding-top:.8mm;font-size:5.5pt;color:${full ? 'rgba(255,255,255,.85)' : '#777'}">Signature</div>` : '';
-      const band = `<div style="${full ? 'margin-bottom:' + (portrait ? '3mm' : '2mm') : 'border-top:2.5mm solid ' + o.colour + ';padding-top:1.5mm;margin-bottom:' + (portrait ? '3mm' : '2mm')};
-            display:flex;align-items:center;gap:2mm">
-          ${logoImg}
-          <div style="color:${full ? '#fff' : o.colour};font-size:6.5pt;font-weight:700;letter-spacing:.08em;
-            text-transform:uppercase;line-height:1.15;overflow:hidden;flex:1">${esc(o.org)}</div>
-        </div>`;
-      const body = portrait
-        ? `<div style="display:flex;justify-content:center">${photoBox('22mm', '26mm')}</div>
-           <div style="text-align:center;margin-top:2.5mm">${detail}</div>`
-        : `<div style="display:flex;gap:2.5mm;flex:1">${photoBox('16mm', '19mm')}
-             <div style="min-width:0;flex:1">${detail}</div></div>`;
+
+      let body;
+      if (side === 'back') {
+        /* address first, then whatever else they typed, then the signature at bottom left */
+        body = `
+          ${(p.name || p.no) ? `<div style="font-size:7pt;font-weight:700;color:${ink};margin-bottom:1.5mm">
+            ${esc(p.name)}${p.name && p.no ? ' · ' : ''}${esc(p.no)}</div>` : ''}
+          ${o.address ? `<div style="font-size:6pt;line-height:1.45;color:${sub};white-space:pre-wrap">${esc(o.address)}</div>` : ''}
+          ${o.notes ? `<div style="font-size:5.6pt;line-height:1.4;color:${faint};margin-top:1.5mm;white-space:pre-wrap">${esc(o.notes)}</div>` : ''}
+          ${o.sign ? `<div style="margin-top:auto;padding-top:1mm">
+            <div style="width:60%;border-top:.3mm solid ${rule};padding-top:.8mm;font-size:5.5pt;color:${faint}">Signature</div>
+          </div>` : ''}`;
+      } else {
+        const detail = `
+          ${p.name ? `<div style="font-size:${portrait ? '10pt' : '9pt'};font-weight:700;line-height:1.2;overflow:hidden;color:${ink}">${esc(p.name)}</div>` : ''}
+          ${p.role ? `<div style="font-size:6.5pt;color:${sub};margin-top:.8mm">${esc(p.role)}</div>` : ''}
+          ${o.tag ? `<div style="font-size:6pt;color:${faint};margin-top:.6mm">${esc(o.tag)}</div>` : ''}
+          ${p.no ? `<div style="font-size:6.5pt;font-family:'JetBrains Mono',monospace;margin-top:1.4mm;color:${ink}">${esc(p.no)}</div>` : ''}
+          ${p.contact ? `<div style="font-size:6pt;color:${sub};margin-top:.8mm">${esc(p.contact)}</div>` : ''}`;
+        const signFront = (o.sign && !o.backOn)
+          ? `<div style="border-top:.3mm solid ${rule};margin-top:auto;padding-top:.8mm;font-size:5.5pt;color:${faint}">Signature</div>` : '';
+        body = portrait
+          ? `<div style="display:flex;justify-content:center">${photoBox('22mm', '26mm')}</div>
+             <div style="text-align:center;margin-top:2.5mm">${detail}</div>${codes}${signFront}`
+          : `<div style="display:flex;gap:2.5mm;flex:1">${photoBox('16mm', '19mm')}
+               <div style="min-width:0;flex:1">${detail}</div></div>${codes}${signFront}`;
+      }
 
       return `<div style="width:${LAYOUT[o.layout].w};height:${LAYOUT[o.layout].h};box-sizing:border-box;
           border:1px dashed ${full ? '#fff' : '#999'};border-radius:2mm;padding:3mm;overflow:hidden;
           page-break-inside:avoid;display:flex;flex-direction:column;
           background:${full ? o.colour : '#fff'};
           font-family:Inter,Arial,sans-serif;color:${ink}">
-        ${band}${body}${codes}${sign}
+        ${band}${body}
       </div>`;
     };
 
     const buildSheet = () => {
       const people = readRows().filter(p => p.name || p.role || p.no || p.contact || p.photo);
       const layout = $('#ids-layout', root).value;
-      const cfg = LAYOUT[layout];
+      const backOn = $('#ids-back', root).checked;
+      /* with a back side, each person takes two slots side by side so front and back cut together */
+      const cfg = backOn ? { cols: 2, per: 8 } : LAYOUT[layout];
       if (!people.length) {
         return `<div style="font-family:Inter,Arial,sans-serif;color:#777;font-size:11pt;padding:10mm 0">
           Add a person above and the cards appear here.</div>`;
       }
-      /* "copies" repeats each person, so one card can fill a sheet */
       const copies = Math.min(30, Math.max(1, parseInt($('#ids-copies', root).value, 10) || 1));
-      const cards = [];
-      people.forEach(p => { for (let i = 0; i < copies; i++) cards.push(p); });
+      const slots = [];
+      people.forEach(p => {
+        for (let i = 0; i < copies; i++) {
+          slots.push({ p, side: 'front' });
+          if (backOn) slots.push({ p, side: 'back' });
+        }
+      });
 
       const opt = {
         layout,
         style: $('#ids-style', root).value,
         org: ($('#ids-org', root).value || '').trim(),
         tag: ($('#ids-tag', root).value || '').trim(),
+        address: ($('#ids-address', root).value || '').trim(),
+        notes: ($('#ids-notes', root).value || '').trim(),
         colour: $('#ids-color', root).value || '#1447E6',
         logo,
         qr: $('#ids-qr', root).checked,
         bar: $('#ids-bar', root).checked,
-        sign: $('#ids-sign', root).checked
+        sign: $('#ids-sign', root).checked,
+        backOn
       };
       const pages = [];
-      for (let i = 0; i < cards.length; i += cfg.per) pages.push(cards.slice(i, i + cfg.per));
+      for (let i = 0; i < slots.length; i += cfg.per) pages.push(slots.slice(i, i + cfg.per));
       return `<div style="font-family:Inter,Arial,sans-serif;color:#111">${pages.map((page, i) => `
         <div style="display:grid;grid-template-columns:repeat(${cfg.cols},max-content);gap:3mm;
           justify-content:start;${i < pages.length - 1 ? 'page-break-after:always;' : ''}">
-          ${page.map(p => cardHTML(p, {
+          ${page.map(sl => cardHTML(sl.p, {
             ...opt,
-            qr: opt.qr ? qrFor(p.no || p.name) : '',
-            bar: opt.bar ? barcodeFor(p.no) : ''
-          })).join('')}
+            qr: opt.qr ? qrFor(sl.p.no || sl.p.name) : '',
+            bar: opt.bar && sl.side === 'front' ? barcodeFor(sl.p.no) : ''
+          }, sl.side)).join('')}
         </div>`).join('')}</div>`;
     };
+
+    $('#ids-back', root).addEventListener('change', () => {
+      $('#ids-back-fields', root).hidden = !$('#ids-back', root).checked;
+    });
 
     $('#ids-add', root).addEventListener('click', () => {
       const row = addRow();
