@@ -24,7 +24,10 @@ const CATS = [
     long:'One spin, one answer, close the tab. Five small things for when a decision needs to be made by a machine.' },
   { slug:'study', name:'Study', num:'08',
     blurb:'Practice once, see the score, done.',
-    long:'Practice once, see the score, done. Four tools for a short sitting rather than a semester.' }
+    long:'Practice once, see the score, done. Four tools for a short sitting rather than a semester.' },
+  { slug:'bonus', name:'Bonus', num:'09',
+    blurb:'Two sites worth knowing that we did not build.',
+    long:'Not ours, but good enough to point at. Both do something genuinely hard — moving a big file straight between two devices, and sharing a secret that deletes itself — with no account on either end.' }
 ];
 
 /* mode: 'in' = runs in the page, 'out' = opens an external site */
@@ -205,7 +208,13 @@ const TOOLS = [
     desc:'Words, characters, sentences and reading time.' },
   { id:'flashcard', name:'Flashcard', cat:'study', mode:'out', action:'Opens site',
     desc:'Spaced-repetition flashcards on Quizlet, in a new tab.',
-    url:'https://quizlet.com/' }
+    url:'https://quizlet.com/' },
+  { id:'sharefilesfree', name:'Share Files Free', cat:'bonus', mode:'out', action:'Opens site',
+    desc:'Send a file of any size straight from your phone to their laptop — no account, no upload, original quality. Both tabs stay open while it sends.',
+    url:'https://sharefilesfree.com/' },
+  { id:'cipherclip', name:'SecureShare Pro', cat:'bonus', mode:'out', action:'Opens site',
+    desc:'Share a password or an API key as a link that deletes itself — encrypted in the browser, with an expiry, an open limit and a 5-digit PIN.',
+    url:'https://cipherclip.netlify.app/' }
 ];
 
 const TOTAL = TOOLS.length;
