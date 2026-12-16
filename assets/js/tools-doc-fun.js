@@ -271,6 +271,8 @@
       <div class="form-grid" style="margin-top:16px">
         ${F.color('ids-color', 'Accent colour', '#1447E6')}
         ${F.sel('ids-layout', 'Card layout', [['portrait', 'Portrait — 9 per A4'], ['landscape', 'Landscape — 8 per A4']])}
+        ${F.sel('ids-style', 'Colour style', [['strip', 'Strip along the top'], ['full', 'Whole card in the colour']])}
+        ${F.num('ids-copies', 'Copies of each card', 1, 1, 30, 1)}
         <div class="f"><span>Logo (optional)</span>
           <div class="row-inline">
             <button class="btn btn-line btn-sm" id="ids-logo-btn" type="button">Choose logo</button>
@@ -312,7 +314,7 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
       </div>
 
       <div class="actions">${F.btn('ids-go', 'Print / Save as PDF')}</div>
-      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Photos are shrunk to card size when you upload them, so a full class stays light. Tap a photo to re-crop it. Barcodes are Code 39, so letters, digits and - . / + are all fine; QR codes take any text. If the colour prints white, turn on <b>Background graphics</b> in the print dialog.</span></div>`;
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Photos are shrunk to card size when you upload them, so a full class stays light. Tap a photo to re-crop it. One card prints per person — set <b>Copies of each card</b> if you want the same badge repeated. Barcodes are Code 39, so letters, digits and - . / + are all fine; QR codes take any text. If the colour prints white, turn on <b>Background graphics</b> in the print dialog.</span></div>`;
 
     const rowsBox = $('#ids-rows', root);
     let logo = '';
@@ -507,28 +509,37 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
     /* ---------- the printed card ---------- */
     const cardHTML = (p, o) => {
       const portrait = o.layout === 'portrait';
+      const full = o.style === 'full';
+      const ink = full ? '#fff' : '#111';
+      const sub = full ? 'rgba(255,255,255,.82)' : '#555';
+      const faint = full ? 'rgba(255,255,255,.72)' : '#777';
       const photoBox = (w, h) => p.photo
-        ? `<img src="${p.photo}" alt="" style="width:${w};height:${h};object-fit:cover;border:1px solid #DDD;border-radius:1mm;flex:none">`
-        : `<div style="width:${w};height:${h};background:#F2F0EB;border:1px solid #DDD;border-radius:1mm;flex:none"></div>`;
-      const logoImg = o.logo ? `<img src="${o.logo}" alt="" style="height:6mm;max-width:11mm;object-fit:contain;flex:none">` : '';
+        ? `<img src="${p.photo}" alt="" style="width:${w};height:${h};object-fit:cover;border:1px solid ${full ? '#fff' : '#DDD'};border-radius:1mm;flex:none">`
+        : `<div style="width:${w};height:${h};background:${full ? 'rgba(255,255,255,.22)' : '#F2F0EB'};border:1px solid ${full ? 'rgba(255,255,255,.5)' : '#DDD'};border-radius:1mm;flex:none"></div>`;
+      const logoImg = o.logo
+        ? `<span style="background:#fff;border-radius:1mm;padding:.6mm 1mm;display:inline-flex;flex:none">
+             <img src="${o.logo}" alt="" style="height:5mm;max-width:10mm;object-fit:contain"></span>`
+        : '';
       const detail = `
-          ${p.name ? `<div style="font-size:${portrait ? '10pt' : '9pt'};font-weight:700;line-height:1.2;overflow:hidden">${esc(p.name)}</div>` : ''}
-          ${p.role ? `<div style="font-size:6.5pt;color:#555;margin-top:.8mm">${esc(p.role)}</div>` : ''}
-          ${o.tag ? `<div style="font-size:6pt;color:#777;margin-top:.6mm">${esc(o.tag)}</div>` : ''}
-          ${p.no ? `<div style="font-size:6.5pt;font-family:'JetBrains Mono',monospace;margin-top:1.4mm">${esc(p.no)}</div>` : ''}
-          ${p.contact ? `<div style="font-size:6pt;color:#444;margin-top:.8mm">${esc(p.contact)}</div>` : ''}`;
+          ${p.name ? `<div style="font-size:${portrait ? '10pt' : '9pt'};font-weight:700;line-height:1.2;overflow:hidden;color:${ink}">${esc(p.name)}</div>` : ''}
+          ${p.role ? `<div style="font-size:6.5pt;color:${sub};margin-top:.8mm">${esc(p.role)}</div>` : ''}
+          ${o.tag ? `<div style="font-size:6pt;color:${faint};margin-top:.6mm">${esc(o.tag)}</div>` : ''}
+          ${p.no ? `<div style="font-size:6.5pt;font-family:'JetBrains Mono',monospace;margin-top:1.4mm;color:${ink}">${esc(p.no)}</div>` : ''}
+          ${p.contact ? `<div style="font-size:6pt;color:${sub};margin-top:.8mm">${esc(p.contact)}</div>` : ''}`;
       const codes = (o.qr || o.bar)
-        ? `<div style="display:flex;align-items:flex-end;gap:2mm;margin-top:${portrait ? '2.5mm' : '1.5mm'};
-             ${portrait ? 'justify-content:center;' : ''}">
+        ? `<div style="${full ? 'background:#fff;border-radius:1.2mm;padding:1.2mm;' : ''}display:flex;
+             align-items:center;gap:2mm;margin-top:${portrait ? '2.5mm' : '1.5mm'};
+             ${portrait ? 'justify-content:center;' : ''}${full && portrait ? 'align-self:center;' : ''}">
              ${o.qr ? `<img src="${o.qr}" alt="" style="width:11mm;height:11mm">` : ''}
              ${o.bar ? `<img src="${o.bar}" alt="" style="height:7mm;max-width:24mm">` : ''}
            </div>` : '';
       const sign = o.sign
-        ? `<div style="border-top:.3mm solid #999;margin-top:auto;padding-top:.8mm;font-size:5.5pt;color:#777">Signature</div>` : '';
-      const band = `<div style="border-top:2.5mm solid ${o.colour};padding-top:1.5mm;margin-bottom:${portrait ? '3mm' : '2mm'};
+        ? `<div style="border-top:.3mm solid ${full ? 'rgba(255,255,255,.65)' : '#999'};margin-top:auto;
+             padding-top:.8mm;font-size:5.5pt;color:${full ? 'rgba(255,255,255,.85)' : '#777'}">Signature</div>` : '';
+      const band = `<div style="${full ? 'margin-bottom:' + (portrait ? '3mm' : '2mm') : 'border-top:2.5mm solid ' + o.colour + ';padding-top:1.5mm;margin-bottom:' + (portrait ? '3mm' : '2mm')};
             display:flex;align-items:center;gap:2mm">
           ${logoImg}
-          <div style="color:${o.colour};font-size:6.5pt;font-weight:700;letter-spacing:.08em;
+          <div style="color:${full ? '#fff' : o.colour};font-size:6.5pt;font-weight:700;letter-spacing:.08em;
             text-transform:uppercase;line-height:1.15;overflow:hidden;flex:1">${esc(o.org)}</div>
         </div>`;
       const body = portrait
@@ -538,8 +549,10 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
              <div style="min-width:0;flex:1">${detail}</div></div>`;
 
       return `<div style="width:${LAYOUT[o.layout].w};height:${LAYOUT[o.layout].h};box-sizing:border-box;
-          border:1px dashed #999;border-radius:2mm;padding:3mm;overflow:hidden;page-break-inside:avoid;
-          display:flex;flex-direction:column;font-family:Inter,Arial,sans-serif;color:#111">
+          border:1px dashed ${full ? '#fff' : '#999'};border-radius:2mm;padding:3mm;overflow:hidden;
+          page-break-inside:avoid;display:flex;flex-direction:column;
+          background:${full ? o.colour : '#fff'};
+          font-family:Inter,Arial,sans-serif;color:${ink}">
         ${band}${body}${codes}${sign}
       </div>`;
     };
@@ -552,8 +565,14 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
         return `<div style="font-family:Inter,Arial,sans-serif;color:#777;font-size:11pt;padding:10mm 0">
           Add a person above and the cards appear here.</div>`;
       }
+      /* "copies" repeats each person, so one card can fill a sheet */
+      const copies = Math.min(30, Math.max(1, parseInt($('#ids-copies', root).value, 10) || 1));
+      const cards = [];
+      people.forEach(p => { for (let i = 0; i < copies; i++) cards.push(p); });
+
       const opt = {
         layout,
+        style: $('#ids-style', root).value,
         org: ($('#ids-org', root).value || '').trim(),
         tag: ($('#ids-tag', root).value || '').trim(),
         colour: $('#ids-color', root).value || '#1447E6',
@@ -563,7 +582,7 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
         sign: $('#ids-sign', root).checked
       };
       const pages = [];
-      for (let i = 0; i < people.length; i += cfg.per) pages.push(people.slice(i, i + cfg.per));
+      for (let i = 0; i < cards.length; i += cfg.per) pages.push(cards.slice(i, i + cfg.per));
       return `<div style="font-family:Inter,Arial,sans-serif;color:#111">${pages.map((page, i) => `
         <div style="display:grid;grid-template-columns:repeat(${cfg.cols},max-content);gap:3mm;
           justify-content:start;${i < pages.length - 1 ? 'page-break-after:always;' : ''}">
