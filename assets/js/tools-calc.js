@@ -196,6 +196,13 @@
 
   /* ---------------- Percentage / CGPA ---------------- */
   T['percentage-cgpa'] = root => {
+    /* every formula below is from the institution's own document — see the note */
+    const METHODS = [
+      ['cbse', 'CBSE Class X — CGPA × 9.5'],
+      ['x10', 'CGPA × 10 — VTU 2021/22, Anna Univ.'],
+      ['vtu', 'VTU 2015–18 — (CGPA − 0.75) × 10'],
+      ['custom', 'My own multiplier']
+    ];
     root.innerHTML = `<div class="tabs" id="pc-tabs">
         <button data-t="of" class="on" type="button">X% of Y</button>
         <button data-t="is" type="button">X is what % of Y</button>
@@ -205,27 +212,42 @@
       <div class="form-grid" id="pc-fields" style="margin-top:20px"></div>
       <div id="pc-hint"></div>
       <div id="pc-out"></div>`;
-    let mode = 'of';
+    let mode = 'of', cgMethod = 'cbse';
+
     const fields = {
       of: [F.num('pc-a', 'Percent', 18), F.num('pc-b', 'Of number', 4500)],
       is: [F.num('pc-a', 'Part', 45), F.num('pc-b', 'Whole', 180)],
-      ch: [F.num('pc-a', 'From', 250), F.num('pc-b', 'To', 310)],
-      cg: [F.num('pc-a', 'CGPA', 8.4), F.sel('pc-s', 'Scale', [['9.5', '× 9.5 — CBSE and most Indian universities'], ['10', '× 10']])]
+      ch: [F.num('pc-a', 'From', 250), F.num('pc-b', 'To', 310)]
+    };
+    const cgFields = () => {
+      const arr = [F.num('pc-a', 'CGPA', 8.4), F.sel('pc-m', 'Conversion', METHODS)];
+      if (cgMethod === 'custom') arr.push(F.num('pc-k', 'Multiplier', 9.5));
+      return arr;
     };
     const numAt = id => {
       const el = $('#' + id, root);
       return el ? parseFloat(el.value) : NaN;
     };
+    const cgCalc = cgpa => {
+      const custom = numAt('pc-k');
+      if (cgMethod === 'x10') return { pct: cgpa * 10, work: 'CGPA ' + cgpa + ' × 10' };
+      if (cgMethod === 'vtu') return { pct: (cgpa - 0.75) * 10, work: '(' + cgpa + ' − 0.75) × 10' };
+      if (cgMethod === 'custom') {
+        const k = isNaN(custom) ? 9.5 : custom;
+        return { pct: cgpa * k, work: 'CGPA ' + cgpa + ' × ' + k };
+      }
+      return { pct: cgpa * 9.5, work: 'CGPA ' + cgpa + ' × 9.5' };
+    };
+
     const run = () => {
       const box = $('#pc-out', root);
       if (!box) return;
 
       if (mode === 'cg') {
         const cgpa = numAt('pc-a');
-        const scaleEl = $('#pc-s', root);
-        const k = scaleEl ? (parseFloat(scaleEl.value) || 9.5) : 9.5;
         if (isNaN(cgpa)) { box.innerHTML = out('Percentage', '—', 'Enter a CGPA'); return; }
-        box.innerHTML = out('Percentage', num(cgpa * k, 2) + '%', 'CGPA ' + cgpa + ' × ' + k);
+        const r = cgCalc(cgpa);
+        box.innerHTML = out('Percentage', num(r.pct, 2) + '%', r.work);
         return;
       }
 
@@ -241,18 +263,37 @@
         if (a === 0) { box.innerHTML = out('Change', '—', 'The starting value cannot be zero'); return; }
         const d = (b - a) / a * 100;
         box.innerHTML = out(d >= 0 ? 'Increase' : 'Decrease',
-          (d > 0 ? '+' : '') + num(d, 2) + '%',
-          d >= 0 ? a + ' → ' + b : a + ' → ' + b);
+          (d > 0 ? '+' : '') + num(d, 2) + '%', a + ' → ' + b);
       }
     };
-    const build = () => {
-      $('#pc-fields', root).innerHTML = fields[mode].join('');
-      $('#pc-hint', root).innerHTML = mode === 'cg'
-        ? `<div class="note" style="margin-top:16px"><span class="mono" style="color:var(--signal)">Note</span><span>Percentage = CGPA × 9.5 is the CBSE convention, and most Indian universities follow it. Choose × 10 if yours does.</span></div>`
-        : '';
-      ['pc-a', 'pc-b', 'pc-s'].forEach(id => {
+
+    const hint = () => {
+      if (mode !== 'cg') return '';
+      return `<div class="note" style="margin-top:18px"><span class="mono" style="color:var(--signal)">Note</span>
+        <span><b>There is no single national formula.</b> CBSE Class X (CCE grading) is 9.5 × CGPA — Circular 24/28-05-2010,
+        and CBSE itself calls it <i>indicative</i> and no longer declares percentages. VTU used (CGPA − 0.75) × 10 for its
+        2015–18 schemes and CGPA × 10 from 2021. Anna University R2021 uses CGPA × 10. Mumbai University withdrew its
+        formula on 1 January 2026 — the college converts from actual marks. Your own regulation wins; use
+        <b>My own multiplier</b> if it differs.</span></div>`;
+    };
+
+    const build = (keepValues) => {
+      /* switching the conversion method must not wipe the CGPA already typed */
+      const keep = keepValues && $('#pc-a', root) ? $('#pc-a', root).value : null;
+      $('#pc-fields', root).innerHTML = (mode === 'cg' ? cgFields() : fields[mode]).join('');
+      if (mode === 'cg') {
+        $('#pc-m', root).value = cgMethod;
+        if (keep !== null) $('#pc-a', root).value = keep;
+      }
+      $('#pc-hint', root).innerHTML = hint();
+      ['pc-a', 'pc-b', 'pc-m', 'pc-k'].forEach(id => {
         const el = $('#' + id, root);
-        if (el) el.addEventListener('input', run);
+        if (!el) return;
+        el.addEventListener('input', run);
+        el.addEventListener('change', () => {
+          if (id === 'pc-m') { cgMethod = el.value; build(true); return; }
+          run();
+        });
       });
       run();
     };
