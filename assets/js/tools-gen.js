@@ -668,40 +668,84 @@
 
   /* ---------------- Application Letter ---------------- */
   T['application-letter'] = root => {
+    const TYPES = {
+      leave: {
+        subject: 'Application for leave',
+        body: 'I request leave from 18 to 19 December 2026 on account of a family function at my native place.',
+        open: 'With reference to the subject cited above, I wish to apply for leave from my duties for the period mentioned below. I have made the necessary arrangements to ensure that my work does not suffer in my absence, and my colleagues have been briefed on the matters requiring attention.',
+        close: 'I request you to kindly sanction the leave applied for. I shall be grateful for your consideration and will report for duty immediately on my return.',
+        encl: ''
+      },
+      job: {
+        subject: 'Application for the post of …',
+        body: 'I hold a degree in … and have … years of experience in … . I am confident that this background would allow me to contribute from the first month.',
+        open: 'I am writing to apply for the position advertised by your organisation. Having gone through the requirements of the role, I believe my background and skills align closely with what you are looking for, and I would welcome the opportunity to contribute to your team.',
+        close: 'My curriculum vitae is enclosed for your kind perusal. I would be glad to discuss my suitability in person and can make myself available for an interview at short notice.',
+        encl: 'Curriculum vitae'
+      },
+      bank: {
+        subject: 'Request regarding my account',
+        body: 'My account number is … and the matter requiring attention is … .',
+        open: 'I am writing in connection with the account maintained by me with your branch. I request your kind attention to the matter detailed below and would be grateful for your assistance in resolving it at the earliest.',
+        close: 'I request you to look into the matter and do the needful. Kindly let me know if any further documents or particulars are required from my end.',
+        encl: ''
+      }
+    };
+    const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
     root.innerHTML = `<div class="form-grid">
       ${F.sel('a-type', 'Letter type', [['leave', 'Leave application'], ['job', 'Job application'], ['bank', 'Bank letter']])}
-      ${F.text('a-name', 'Your name', 'Suryanarayan Panda')}
-      ${F.text('a-to', 'Addressed to', 'The Manager, Acme Pvt Ltd')}
-      ${F.text('a-date', 'Date', new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }))}
-      ${F.text('a-sub', 'Subject line', 'Two days of casual leave')}
-      <div class="full">${F.area('a-body', 'Details (used in the middle paragraph)', 'I need leave on 18 and 19 December for a family function.', 3)}</div>
+      ${F.text('a-name', 'Your name', 'Suryanarayan Panda', 'Suryanarayan Panda')}
+      ${F.text('a-to', 'Addressed to', 'The Manager, Acme Pvt Ltd', 'The Manager, Acme Pvt Ltd')}
+      ${F.text('a-date', 'Date', today, today)}
+      ${F.text('a-sub', 'Subject line', 'Application for leave', TYPES.leave.subject)}
+      <div class="full">${F.area('a-body', 'Details (the middle paragraph)', '', 3, TYPES.leave.body)}</div>
     </div>
     <div class="actions">${F.btn('a-go', 'Generate', 'btn-dark')}${F.btn('a-copy', 'Copy', 'btn-line')}${F.btn('a-print', 'Print', 'btn-line')}</div>
-    <div class="out-light"><div class="ol-head"><span>Letter</span></div><pre id="a-out">—</pre></div>`;
+    <div class="out-light"><div class="ol-head"><span>Letter</span></div><pre id="a-out">—</pre></div>
+    <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Written in the usual Indian business register: subject line, three paragraphs, and the right complimentary close. Address it to a person — “Dr Meera Nair, Principal” — and it switches to “Dear Dr Nair” with “Yours sincerely”; leave it as an office and it uses “Dear Sir / Madam” with “Yours faithfully”.</span></div>`;
+
+    let lastType = 'leave';
+
     const build = () => {
       const t = $('#a-type', root).value;
-      const name = $('#a-name', root).value.trim() || 'Your name';
+      const cfg = TYPES[t];
+      const name = $('#a-name', root).value.trim() || '[your name]';
       const to = $('#a-to', root).value.trim() || 'The Manager';
-      const date = $('#a-date', root).value.trim();
-      const sub = $('#a-sub', root).value.trim();
+      const date = $('#a-date', root).value.trim() || today;
+      const sub = $('#a-sub', root).value.trim() || cfg.subject;
       const body = $('#a-body', root).value.trim();
-      const open = {
-        leave: 'I am writing to request leave as described below. I have made arrangements for my work to be covered in my absence.',
-        job: 'I am writing to apply for the position advertised by your organisation. My experience and skills match the requirements closely.',
-        bank: 'I am writing regarding my account held with your branch. I request you to consider the details given below.'
-      }[t];
-      const close = {
-        leave: 'Kindly approve the request at your earliest convenience.',
-        job: 'My resume is enclosed for your reference. I would welcome the chance to discuss this in person.',
-        bank: 'Please let me know if any further documents are required from my side.'
-      }[t];
-      return `${date}\n\nTo\n${to}\n\nSubject: ${sub}\n\nDear Sir / Madam,\n\n${open}\n\n${body}\n\n${close}\n\nThanking you,\nYours sincerely,\n${name}`;
+
+      /* "Dear Sir / Madam" pairs with "Yours faithfully"; a named recipient with "Yours sincerely" */
+      const named = to.match(/^\s*((?:Mr|Mrs|Ms|Dr|Prof)\.?\s+[^,]+)/i);
+      const salutation = named ? 'Dear ' + named[1].trim() + ',' : 'Dear Sir / Madam,';
+      const signoff = named ? 'Yours sincerely,' : 'Yours faithfully,';
+
+      const out = [date, '', 'To', to, '', 'Subject: ' + sub, '', salutation, '', cfg.open];
+      if (body) out.push('', body);
+      out.push('', cfg.close, '', 'Thanking you,', '', signoff, '', name);
+      if (cfg.encl) out.push('', 'Enclosure: ' + cfg.encl);
+      return out.join('\n');
     };
+
     const run = () => { $('#a-out', root).textContent = build(); };
+
+    /* switching type swaps the sample subject and details, but never overwrites what you typed */
+    $('#a-type', root).addEventListener('change', () => {
+      const nt = $('#a-type', root).value;
+      const subEl = $('#a-sub', root), bodyEl = $('#a-body', root);
+      if (subEl.value.trim() === TYPES[lastType].subject) subEl.value = TYPES[nt].subject;
+      if (bodyEl.value.trim() === TYPES[lastType].body) bodyEl.value = TYPES[nt].body;
+      lastType = nt;
+      run();
+    });
+
     $('#a-go', root).onclick = run;
     $('#a-copy', root).onclick = e => copyText($('#a-out', root).textContent, e.currentTarget);
     $('#a-print', root).onclick = () => printHTML(
-      `<pre style="font-family:Georgia,serif;font-size:13pt;line-height:1.8;white-space:pre-wrap;max-width:165mm">${esc(build())}</pre>`);
+      `<pre style="font-family:Georgia,serif;font-size:12pt;line-height:1.75;white-space:pre-wrap;max-width:160mm;margin:0">${esc(build())}</pre>`);
+    ['a-name', 'a-to', 'a-date', 'a-sub', 'a-body'].forEach(id =>
+      $('#' + id, root).addEventListener('input', run));
     run();
   };
 
