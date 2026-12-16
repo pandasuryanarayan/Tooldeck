@@ -407,46 +407,143 @@
 
   /* ---------------- Fake Data ---------------- */
   T['fake-data'] = root => {
-    root.innerHTML = `<div class="form-grid">
-      ${F.num('fk-n', 'Rows', 10, 1, 200, 1)}
-      ${F.sel('fk-format', 'Format', [['json', 'JSON'], ['csv', 'CSV']])}
-    </div>
-    <div class="actions">${F.btn('fk-go', 'Generate')}${F.btn('fk-copy', 'Copy', 'btn-line')}${F.btn('fk-dl', 'Download', 'btn-line')}</div>
-    <div class="out-light"><div class="ol-head"><span>Data</span></div><pre id="fk-out">—</pre></div>
-    <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Names, cities and phone formats are Indian. Everything is invented — do not treat it as real personal data.</span></div>`;
     const FIRST = ['Aarav', 'Ira', 'Kabir', 'Meera', 'Vivaan', 'Anaya', 'Reyansh', 'Saanvi', 'Ishaan', 'Nitya', 'Dev', 'Tara', 'Arjun', 'Diya'];
     const LAST = ['Panda', 'Sharma', 'Iyer', 'Nair', 'Patel', 'Reddy', 'Ghosh', 'Mehta', 'Das', 'Kulkarni', 'Bose', 'Rao'];
     const CITY = ['Bengaluru', 'Mumbai', 'Delhi', 'Pune', 'Hyderabad', 'Chennai', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Bhubaneswar'];
     const STREET = ['MG Road', 'Church Street', 'Park Lane', 'Nehru Nagar', 'Gandhi Marg', 'Lake View', 'Sector 12'];
     const DOM = ['example.com', 'mail.test', 'inbox.co'];
+    const SOURCES = [
+      ['full', 'Full name'], ['first', 'First name'], ['last', 'Last name'],
+      ['email', 'Email'], ['phone', 'Phone'], ['city', 'City'], ['address', 'Address'],
+      ['id', 'ID like USR-1234'], ['number', 'Number 1–1000'], ['date', 'Date'],
+      ['list', 'My own list']
+    ];
+    /* the defaults are exactly what the tool produced before */
+    const DEFAULTS = [
+      ['name', 'full'], ['email', 'email'], ['phone', 'phone'],
+      ['city', 'city'], ['address', 'address'], ['id', 'id']
+    ];
+
+    root.innerHTML = `<div class="form-grid">
+        ${F.num('fk-n', 'Rows', 10, 1, 200, 1)}
+        ${F.sel('fk-format', 'Format', [['json', 'JSON'], ['csv', 'CSV']])}
+      </div>
+      <div class="pc-grid three" style="margin-top:16px">
+        <div class="pc-head"><span>Field</span><span>What goes in it</span><span>My own values</span><span></span></div>
+        <div id="fd-rows"></div>
+      </div>
+      <div class="row-inline" style="margin-top:12px;gap:10px">
+        <button class="btn btn-line btn-sm" id="fd-add" type="button">+ Add field</button>
+        <button class="btn btn-line btn-sm" id="fd-reset" type="button">Back to the default six</button>
+      </div>
+      <div class="actions">${F.btn('fk-go', 'Generate')}${F.btn('fk-copy', 'Copy', 'btn-line')}${F.btn('fk-dl', 'Download', 'btn-line')}</div>
+      <div class="out-light"><div class="ol-head"><span>Data</span></div><pre id="fk-out">—</pre></div>
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Rename a field, change what it produces, or add your own list of values (for example <b>Department</b> with Admin, Sales, HR). Names, cities and phone formats are Indian. Everything is invented — do not treat it as real personal data.</span></div>`;
+
+    const rowsBox = $('#fd-rows', root);
+
+    const addRow = (label, src, list) => {
+      const row = document.createElement('div');
+      row.className = 'pc-row';
+      row.innerHTML = `
+        <label class="pc-cell"><span>Field</span>
+          <input class="grid-in" data-f="label" type="text" value="${esc(label || '')}" placeholder="Field name"></label>
+        <label class="pc-cell"><span>What goes in it</span>
+          <select class="grid-in" data-f="src">
+            ${SOURCES.map(o => `<option value="${o[0]}"${o[0] === (src || 'full') ? ' selected' : ''}>${o[1]}</option>`).join('')}
+          </select></label>
+        <label class="pc-cell"><span>My own values</span>
+          <input class="grid-in" data-f="list" type="text" value="${esc(list || '')}" placeholder="Admin, Sales, HR"></label>
+        <div class="pc-cell pc-del"><button class="grid-del" type="button" title="Remove this field" aria-label="Remove this field">&times;</button></div>`;
+      const sel = row.querySelector('[data-f=src]'), listIn = row.querySelector('[data-f=list]');
+      const sync = () => {
+        const on = sel.value === 'list';
+        listIn.disabled = !on;
+        listIn.style.opacity = on ? '1' : '.45';
+      };
+      sel.addEventListener('change', sync);
+      row.querySelector('.grid-del').addEventListener('click', () => {
+        row.remove();
+        if (!$('#fd-rows .pc-row', root)) addRow('name', 'full', '');
+      });
+      rowsBox.appendChild(row);
+      sync();
+      return row;
+    };
+
+    const reset = () => {
+      rowsBox.innerHTML = '';
+      DEFAULTS.forEach(d => addRow(d[0], d[1], ''));
+      run();
+    };
+
+    const readFields = () => $$('#fd-rows .pc-row', root).map(row => ({
+      label: (row.querySelector('[data-f=label]').value || '').trim(),
+      src: row.querySelector('[data-f=src]').value,
+      list: (row.querySelector('[data-f=list]').value || '').split(',').map(v => v.trim()).filter(Boolean)
+    })).filter(f => f.label);
+
+    const value = (f) => {
+      const f1 = pick(FIRST), l1 = pick(LAST);
+      switch (f.src) {
+        case 'full': return f1 + ' ' + l1;
+        case 'first': return f1;
+        case 'last': return l1;
+        case 'email': return (f1 + '.' + l1).toLowerCase() + '@' + pick(DOM);
+        case 'phone': return '+91 ' + (70000 + rnd(29999)) + ' ' + String(10000 + rnd(89999));
+        case 'city': return pick(CITY);
+        case 'address': return rnd(120) + ', ' + pick(STREET) + ', ' + pick(CITY);
+        case 'id': return 'USR-' + String(1000 + rnd(8999));
+        case 'number': return 1 + rnd(1000);
+        case 'date': return new Date(Date.now() - rnd(365 * 3) * 864e5).toISOString().slice(0, 10);
+        case 'list': return f.list.length ? pick(f.list) : '';
+        default: return '';
+      }
+    };
+
     const run = () => {
       const n = Math.min(200, Math.max(1, +$('#fk-n', root).value || 1));
+      const fields = readFields();
+      if (!fields.length) { $('#fk-out', root).textContent = 'Add a field above.'; return; }
+      /* two fields with the same name would overwrite each other in JSON */
+      const seen = {};
+      fields.forEach(f => {
+        if (seen[f.label]) { seen[f.label]++; f.key = f.label + ' ' + seen[f.label]; }
+        else { seen[f.label] = 1; f.key = f.label; }
+      });
       const rows = Array.from({ length: n }, () => {
-        const f = pick(FIRST), l = pick(LAST);
-        return {
-          name: f + ' ' + l,
-          email: (f + '.' + l).toLowerCase() + '@' + pick(DOM),
-          phone: '+91 ' + (70000 + rnd(29999)) + ' ' + String(10000 + rnd(89999)),
-          city: pick(CITY),
-          address: rnd(120) + ', ' + pick(STREET) + ', ' + pick(CITY),
-          id: 'USR-' + String(1000 + rnd(8999))
-        };
+        const o = {};
+        fields.forEach(f => { o[f.key] = value(f); });
+        return o;
       });
       if ($('#fk-format', root).value === 'json') {
         $('#fk-out', root).textContent = JSON.stringify(rows, null, 2);
       } else {
-        const head = Object.keys(rows[0]);
-        $('#fk-out', root).textContent = [head.join(',')].concat(
-          rows.map(r => head.map(h => /[",]/.test(r[h]) ? '"' + r[h] + '"' : r[h]).join(','))).join('\n');
+        const head = fields.map(f => f.key);
+        const cell = v => (/[",]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v));
+        $('#fk-out', root).textContent = [head.map(cell).join(',')]
+          .concat(rows.map(r => head.map(h => cell(r[h])).join(','))).join('\n');
       }
     };
+
+    $('#fd-add', root).addEventListener('click', () => {
+      const row = addRow('', 'list', '');
+      row.querySelector('[data-f=label]').focus();
+    });
+    $('#fd-reset', root).addEventListener('click', reset);
     $('#fk-go', root).onclick = run;
+    $('#fk-n', root).addEventListener('input', debounce(run, 300));
+    $('#fk-format', root).addEventListener('change', run);
+    rowsBox.addEventListener('input', debounce(run, 300));
+    rowsBox.addEventListener('change', run);
     $('#fk-copy', root).onclick = e => copyText($('#fk-out', root).textContent, e.currentTarget);
     $('#fk-dl', root).onclick = () => {
       const json = $('#fk-format', root).value === 'json';
       downloadText($('#fk-out', root).textContent, 'fake-data.' + (json ? 'json' : 'csv'),
         json ? 'application/json' : 'text/csv');
     };
+
+    DEFAULTS.forEach(d => addRow(d[0], d[1], ''));
     run();
   };
 
