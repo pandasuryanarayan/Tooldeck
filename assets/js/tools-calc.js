@@ -313,34 +313,94 @@
 
   /* ---------------- Salary Split ---------------- */
   T['salary-split'] = root => {
-    root.innerHTML = `<div class="form-grid">
-      ${F.num('ss-ctc', 'Annual CTC (₹)', 1200000)}
-      ${F.num('ss-basic', 'Basic as % of CTC', 40)}
-    </div>
-    <div id="ss-out"></div>
-    <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Assumes basic is a share of CTC, HRA is 50% of basic, PF is 12% on both sides, and professional tax of ₹200 a month. It is an estimate, not a payslip.</span></div>`;
+    root.innerHTML = `<div class="mono" style="color:var(--muted);margin-bottom:10px">Pay structure</div>
+      <div class="form-grid">
+        ${F.num('ss-ctc', 'Annual CTC (₹)', 1200000)}
+        ${F.num('ss-basic', 'Basic as % of CTC', 40)}
+        ${F.num('ss-hra', 'HRA as % of basic', 50)}
+        ${F.num('ss-grat', 'Gratuity as % of basic', 0)}
+        ${F.num('ss-bonus', 'Statutory bonus as % of basic', 0)}
+        ${F.num('ss-erpf', 'Employer PF as % of basic', 12)}
+      </div>
+      <div class="mono" style="color:var(--muted);margin:22px 0 10px">Deductions</div>
+      <div class="form-grid">
+        ${F.num('ss-eepf', 'Employee PF as % of basic', 12)}
+        ${F.num('ss-pt', 'Professional tax (₹ per month)', 200)}
+        ${F.num('ss-other', 'Other deductions (₹ per month)', 0)}
+        ${F.sel('ss-taxmode', 'Income tax', [['est', 'Estimate it (new regime)'], ['none', 'Ignore it'], ['own', 'I will enter my own']])}
+        ${F.num('ss-taxown', 'Income tax you pay (₹ per year)', 0)}
+        <div class="f"><span>PF ceiling</span>
+          <label class="check"><input type="checkbox" id="ss-cap"> Cap PF at ₹15,000 basic a month</label>
+        </div>
+      </div>
+      <div id="ss-out"></div>
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Every box is yours to change — minimum wage, professional tax and PF practice differ by state and by skilled / semi-skilled / unskilled category, so put in the figures that apply to you. Defaults are a common private-sector structure: basic 40% of CTC, HRA 50% of basic, PF 12% on both sides, professional tax ₹200 a month. An estimate, not a payslip.</span></div>`;
+
     const run = () => {
-      const ctc = parseFloat($('#ss-ctc', root).value) || 0;
-      const basicPct = (parseFloat($('#ss-basic', root).value) || 40) / 100;
-      const basic = ctc * basicPct;
-      const hra = basic * 0.5;
-      const erPf = basic * 0.12, eePf = basic * 0.12;
-      const gross = ctc - erPf;
-      const special = Math.max(0, gross - basic - hra);
-      const pt = 2400;
-      const taxable = Math.max(0, ctc - erPf - 75000);
-      const NEW = [[400000, 0], [800000, 0.05], [1200000, 0.10], [1600000, 0.15], [2000000, 0.20], [2400000, 0.25], [Infinity, 0.30]];
-      let tax = 0, prev = 0;
-      for (const [cap, rate] of NEW) { if (taxable > prev) tax += (Math.min(taxable, cap) - prev) * rate; prev = cap; }
-      if (taxable <= 1200000) tax = Math.max(0, tax - 60000);
-      tax *= 1.04;
-      const annualNet = gross - eePf - pt - tax;
-      $('#ss-out', root).innerHTML = out('Monthly take-home', inr(annualNet / 12), inr(annualNet) + ' a year') +
-        kv([['Basic (yearly)', inr(basic)], ['HRA', inr(hra)], ['Special allowance', inr(special)],
-            ['Employer PF', inr(erPf)], ['Employee PF', inr(eePf)], ['Professional tax', inr(pt)],
-            ['Estimated income tax', inr(tax)]]);
+      const g = id => {
+        const el = $('#' + id, root);
+        return el ? (parseFloat(el.value) || 0) : 0;
+      };
+      const ctc = g('ss-ctc');
+      const basic = ctc * g('ss-basic') / 100;
+      const hra = basic * g('ss-hra') / 100;
+      const gratuity = basic * g('ss-grat') / 100;
+      const bonus = basic * g('ss-bonus') / 100;
+
+      /* the PF ceiling is on the basic wage, not on the contribution */
+      const capped = $('#ss-cap', root) && $('#ss-cap', root).checked;
+      const pfBase = capped ? Math.min(basic / 12, 15000) * 12 : basic;
+      const erPf = pfBase * g('ss-erpf') / 100;
+      const eePf = pfBase * g('ss-eepf') / 100;
+
+      const special = Math.max(0, ctc - basic - hra - gratuity - bonus - erPf);
+      const gross = basic + hra + bonus + special;          /* what the employee sees on paper */
+      const pt = g('ss-pt') * 12;
+      const other = g('ss-other') * 12;
+
+      let tax = 0;
+      const mode = ($('#ss-taxmode', root) || {}).value || 'est';
+      if (mode === 'own') {
+        tax = g('ss-taxown');
+      } else if (mode === 'est') {
+        const taxable = Math.max(0, ctc - erPf - 75000);
+        const NEW = [[400000, 0], [800000, 0.05], [1200000, 0.10], [1600000, 0.15], [2000000, 0.20], [2400000, 0.25], [Infinity, 0.30]];
+        let t = 0, prev = 0;
+        for (const [cap, rate] of NEW) { if (taxable > prev) t += (Math.min(taxable, cap) - prev) * rate; prev = cap; }
+        if (taxable <= 1200000) t = Math.max(0, t - 60000);
+        tax = t * 1.04;
+      }
+
+      const annualNet = gross - eePf - pt - other - tax;
+      const rows = [
+        ['Basic (yearly)', inr(basic)],
+        ['HRA', inr(hra)]
+      ];
+      if (gratuity) rows.push(['Gratuity (employer)', inr(gratuity)]);
+      if (bonus) rows.push(['Bonus', inr(bonus)]);
+      rows.push(['Special allowance', inr(special)]);
+      rows.push(['Employer PF', inr(erPf)], ['Employee PF', inr(eePf)]);
+      rows.push(['Professional tax', inr(pt)]);
+      if (other) rows.push(['Other deductions', inr(other)]);
+      if (tax) rows.push(['Income tax', inr(tax)]);
+
+      const own = $('#ss-taxown', root);
+      if (own) {
+        own.disabled = mode !== 'own';
+        own.style.opacity = mode === 'own' ? '1' : '.45';
+      }
+
+      $('#ss-out', root).innerHTML = out('Monthly take-home', inr(annualNet / 12),
+        inr(annualNet) + ' a year · ' + inr(gross) + ' gross') + kv(rows);
     };
-    ['ss-ctc', 'ss-basic'].forEach(id => $('#' + id, root).addEventListener('input', run));
+
+    ['ss-ctc', 'ss-basic', 'ss-hra', 'ss-grat', 'ss-bonus', 'ss-erpf', 'ss-eepf',
+     'ss-pt', 'ss-other', 'ss-taxmode', 'ss-taxown', 'ss-cap'].forEach(id => {
+      const el = $('#' + id, root);
+      if (!el) return;
+      el.addEventListener('input', run);
+      el.addEventListener('change', run);
+    });
     run();
   };
 
