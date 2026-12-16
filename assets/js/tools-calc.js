@@ -221,7 +221,7 @@
     };
     const cgFields = () => {
       const arr = [F.num('pc-a', 'CGPA', 8.4), F.sel('pc-m', 'Conversion', METHODS)];
-      if (cgMethod === 'custom') arr.push(F.num('pc-k', 'Multiplier', 9.5));
+      if (cgMethod === 'custom') arr.push(F.num('pc-k', 'Multiplier k — percentage = CGPA × k', 9.5));
       return arr;
     };
     const numAt = id => {
@@ -269,7 +269,13 @@
 
     const hint = () => {
       if (mode !== 'cg') return '';
-      return `<div class="note" style="margin-top:18px"><span class="mono" style="color:var(--signal)">Note</span>
+      const custom = cgMethod === 'custom'
+        ? `<div class="note" style="margin-top:18px"><span class="mono" style="color:var(--signal)">Multiplier</span>
+             <span>The multiplier is the constant <b>k</b> in <b>percentage = CGPA × k</b> — the number your university
+             multiplies your CGPA by. CBSE uses <b>9.5</b>; universities on the ×10 rule use <b>10</b>.
+             Search <b>“your university name + CGPA to percentage formula”</b> to find yours, then type it above.</span></div>`
+        : '';
+      return custom + `<div class="note" style="margin-top:18px"><span class="mono" style="color:var(--signal)">Note</span>
         <span><b>There is no single national formula.</b> CBSE Class X (CCE grading) is 9.5 × CGPA — Circular 24/28-05-2010,
         and CBSE itself calls it <i>indicative</i> and no longer declares percentages. VTU used (CGPA − 0.75) × 10 for its
         2015–18 schemes and CGPA × 10 from 2021. Anna University R2021 uses CGPA × 10. Mumbai University withdrew its
