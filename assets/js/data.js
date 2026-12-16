@@ -93,7 +93,7 @@ const TOOLS = [
   { id:'number-base', name:'Binary / Hex / Decimal', cat:'converters', mode:'in', action:'Copy',
     desc:'Type in any base and read the other three live.' },
   { id:'unit-converter', name:'Unit Converter', cat:'converters', mode:'in', action:'Copy',
-    desc:'Length, weight, temperature, area and data size.' },
+    desc:'Length, weight, area, volume, time, speed, temperature, pressure, energy, power, data and paper.' },
   { id:'color-picker', name:'Color Picker / HEX to RGB', cat:'converters', mode:'in', action:'Copy',
     desc:'HEX, RGB, HSL and a shade scale from one colour.' },
 

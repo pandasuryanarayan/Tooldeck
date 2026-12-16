@@ -555,11 +555,26 @@
       length: { base: 'm', units: { mm: 0.001, cm: 0.01, m: 1, km: 1000, inch: 0.0254, ft: 0.3048, yard: 0.9144, mile: 1609.344 } },
       weight: { base: 'kg', units: { mg: 1e-6, g: 0.001, kg: 1, tonne: 1000, ounce: 0.0283495, pound: 0.453592 } },
       area: { base: 'm²', units: { 'cm²': 0.0001, 'm²': 1, 'km²': 1e6, 'ft²': 0.092903, acre: 4046.86, hectare: 10000 } },
-      data: { base: 'MB', units: { byte: 1 / 1048576, KB: 1 / 1024, MB: 1, GB: 1024, TB: 1048576 } }
+      volume: { base: 'L', units: { ml: 0.001, L: 1, 'm³': 1000, 'gallon (US)': 3.78541, 'pint (US)': 0.473176, 'ft³': 28.3168 } },
+      time: { base: 's', units: { ms: 0.001, s: 1, min: 60, hour: 3600, day: 86400, week: 604800,
+        'month (30.44 d)': 2629800, 'year (365.25 d)': 31557600 } },
+      speed: { base: 'm/s', units: { 'm/s': 1, 'km/h': 1 / 3.6, mph: 0.44704, knot: 0.514444 } },
+      pressure: { base: 'Pa', units: { Pa: 1, kPa: 1000, bar: 100000, psi: 6894.757293168, atm: 101325,
+        mmHg: 101325 / 760 } },
+      energy: { base: 'J', units: { J: 1, kJ: 1000, cal: 4.184, kcal: 4184, kWh: 3600000, BTU: 1055.06 } },
+      power: { base: 'W', units: { W: 1, kW: 1000, hp: 745.7, 'BTU/h': 0.293071, 'ton AC': 3516.85 } },
+      data: { base: 'MB', units: { byte: 1 / 1048576, KB: 1 / 1024, MB: 1, GB: 1024, TB: 1048576 } },
+      datarate: { base: 'Mbps', units: { bps: 1e-6, Kbps: 0.001, Mbps: 1, Gbps: 1000, 'KB/s': 0.008, 'MB/s': 8, 'GB/s': 8000 } },
+      paper: { base: 'm²', units: { A0: 1, A1: 0.5, A2: 0.25, A3: 0.125, A4: 0.0625, A5: 0.03125, A6: 0.015625,
+        Letter: 0.0605, Legal: 0.0704 } }
     };
     const opts = g => Object.keys(G[g].units).map(u => [u, u]);
     root.innerHTML = `<div class="form-grid">
-      ${F.sel('u-cat', 'What are you converting', [['length', 'Length'], ['weight', 'Weight'], ['area', 'Area'], ['data', 'Data size'], ['temp', 'Temperature']])}
+      ${F.sel('u-cat', 'What are you converting', [
+        ['length', 'Length'], ['weight', 'Weight'], ['area', 'Area'], ['volume', 'Volume'],
+        ['time', 'Time'], ['speed', 'Speed'], ['temp', 'Temperature'], ['pressure', 'Pressure'],
+        ['energy', 'Energy'], ['power', 'Power'], ['data', 'Data size'], ['datarate', 'Data rate'],
+        ['paper', 'Paper size']])}
       <div></div>
       ${F.num('u-val', 'Value', 12)}
       ${F.sel('u-from', 'From', opts('length'))}
@@ -567,7 +582,8 @@
       <div></div>
     </div>
     <div class="result"><span class="result-label">Result</span><div class="result-val" id="u-out">—</div></div>
-    <div class="actions">${F.btn('u-copy', 'Copy result', 'btn-line')}${F.btn('u-swap', 'Swap units', 'btn-line')}</div>`;
+    <div class="actions">${F.btn('u-copy', 'Copy result', 'btn-line')}${F.btn('u-swap', 'Swap units', 'btn-line')}</div>
+    <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>A month is 30.44 days and a year 365.25 days. Gallons and pints are US. <b>hp</b> is mechanical horsepower (745.7 W), and <b>ton AC</b> is the refrigeration ton (3.52 kW). Data rate uses decimal Mbps, the way broadband is sold; data size uses binary 1024s. Paper sizes are compared by area.</span></div>`;
     const cat = () => $('#u-cat', root).value;
     const fill = () => {
       const g = cat();
