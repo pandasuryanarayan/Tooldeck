@@ -545,10 +545,8 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
 
       let body;
       if (side === 'back') {
-        /* address first, then whatever else they typed, then the signature at bottom left */
+        /* nothing repeats the front: no band, no logo, no name — address, notes, signature */
         body = `
-          ${(p.name || p.no) ? `<div style="font-size:7pt;font-weight:700;color:${ink};margin-bottom:1.5mm">
-            ${esc(p.name)}${p.name && p.no ? ' · ' : ''}${esc(p.no)}</div>` : ''}
           ${o.address ? `<div style="font-size:6pt;line-height:1.45;color:${sub};white-space:pre-wrap">${esc(o.address)}</div>` : ''}
           ${o.notes ? `<div style="font-size:5.6pt;line-height:1.4;color:${faint};margin-top:1.5mm;white-space:pre-wrap">${esc(o.notes)}</div>` : ''}
           ${o.sign ? `<div style="margin-top:auto;padding-top:1mm">
@@ -570,12 +568,17 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
                <div style="min-width:0;flex:1">${detail}</div></div>${codes}${signFront}`;
       }
 
-      return `<div style="width:${LAYOUT[o.layout].w};height:${LAYOUT[o.layout].h};box-sizing:border-box;
+      /* the pair number ties a cut back to its front */
+      const mark = o.mark
+        ? `<span style="position:absolute;right:2.6mm;bottom:2mm;font-family:'JetBrains Mono',monospace;
+             font-size:5pt;letter-spacing:.04em;color:${faint}">${side === 'back' ? 'BACK ' : ''}${esc(String(o.mark))}</span>`
+        : '';
+      return `<div style="position:relative;width:${LAYOUT[o.layout].w};height:${LAYOUT[o.layout].h};box-sizing:border-box;
           border:1px dashed ${full ? '#fff' : '#999'};border-radius:2mm;padding:3mm;overflow:hidden;
           page-break-inside:avoid;display:flex;flex-direction:column;
           background:${full ? o.colour : '#fff'};
           font-family:Inter,Arial,sans-serif;color:${ink}">
-        ${band}${body}
+        ${side === 'back' ? '' : band}${body}${mark}
       </div>`;
     };
 
@@ -591,10 +594,10 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
       }
       const copies = Math.min(30, Math.max(1, parseInt($('#ids-copies', root).value, 10) || 1));
       const slots = [];
-      people.forEach(p => {
+      people.forEach((p, idx) => {
         for (let i = 0; i < copies; i++) {
-          slots.push({ p, side: 'front' });
-          if (backOn) slots.push({ p, side: 'back' });
+          slots.push({ p, side: 'front', mark: backOn ? idx + 1 : 0 });
+          if (backOn) slots.push({ p, side: 'back', mark: idx + 1 });
         }
       });
 
@@ -619,6 +622,7 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
           justify-content:start;${i < pages.length - 1 ? 'page-break-after:always;' : ''}">
           ${page.map(sl => cardHTML(sl.p, {
             ...opt,
+            mark: sl.mark,
             qr: opt.qr ? qrFor(sl.p.no || sl.p.name) : '',
             bar: opt.bar && sl.side === 'front' ? barcodeFor(sl.p.no) : ''
           }, sl.side)).join('')}
