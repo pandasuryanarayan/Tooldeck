@@ -314,7 +314,7 @@ Ira Nair, Class VIII-A, TD-2602"></textarea></label>
       </div>
 
       <div class="actions">${F.btn('ids-go', 'Print / Save as PDF')}</div>
-      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Photos are shrunk to card size when you upload them, so a full class stays light. Tap a photo to re-crop it. One card prints per person — set <b>Copies of each card</b> if you want the same badge repeated. Barcodes are Code 39, so letters, digits and - . / + are all fine; QR codes take any text. If the colour prints white, turn on <b>Background graphics</b> in the print dialog.</span></div>`;
+      <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Photos are shrunk to card size when you upload them, so a full class stays light. Tap a photo to re-crop it. One card prints per person — set <b>Copies of each card</b> if you want the same badge repeated. Barcodes are Code 39, so letters, digits and - . / + are all fine; QR codes take any text. <b>Whole card in the colour</b> prints as a filled background — keep <b>Background graphics</b> on in the print dialog, or the card comes out white. The strip style prints in colour either way.</span></div>`;
 
     const rowsBox = $('#ids-rows', root);
     let logo = '';
