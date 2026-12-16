@@ -708,47 +708,125 @@
   /* ---------------- Story / Idea Generator ---------------- */
   T['story-generator'] = root => {
     root.innerHTML = `<div class="form-grid">
-      ${F.sel('st-genre', 'Genre', [['thriller', 'Thriller'], ['romance', 'Romance'], ['scifi', 'Science fiction'], ['family', 'Family drama']])}
+      ${F.sel('st-genre', 'Genre', [
+        ['thriller', 'Thriller'], ['romance', 'Romance'], ['scifi', 'Science fiction'],
+        ['family', 'Family drama'], ['mystery', 'Small-town mystery'], ['work', 'Workplace']])}
+      <div></div>
     </div>
-    <div class="actions">${F.btn('st-go', 'Generate')}${F.btn('st-copy', 'Copy', 'btn-line')}</div>
-    <div class="out-light"><div class="ol-head"><span>Premise</span></div><pre id="st-out">—</pre></div>`;
+    <div class="actions">${F.btn('st-go', 'Generate another')}${F.btn('st-copy', 'Copy', 'btn-line')}</div>
+    <div class="out-light"><div class="ol-head"><span>Story idea</span></div><pre id="st-out">—</pre></div>
+    <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Every idea is assembled from that genre's own pool of characters, places, wants, obstacles, turns and stakes — so the logline, the premise and each beat are drawn fresh. It gives you a starting point, not a plot.</span></div>`;
+
     const G = {
       thriller: {
-        who: ['a night-shift nurse', 'a retired inspector', 'a small-town journalist', 'a cab driver'],
-        want: ['a missing ledger', 'the truth about a fire', 'one last confession', 'a name on a list'],
-        turn: ['the only witness is lying', 'the file was never lost', 'the caller is inside the house', 'the body is not who they said']
+        who: ['a night-shift nurse', 'a retired inspector who still keeps a notebook', 'a small-town journalist with one contact left', 'a cab driver who knows every back road', 'a forensic accountant who found it by accident'],
+        where: ['a hospital that never quite sleeps', 'a coastal town where everyone is related', 'a metro city in a week of power cuts', 'a highway dhaba that sees everything at 2 a.m.'],
+        want: ['a ledger that was never meant to surface', 'the truth about a fire everyone agreed to forget', 'one last confession, on the record', 'a name on a list that should not exist', 'the one page missing from the post-mortem'],
+        blocks: ['the only witness is lying', 'the file was not lost — it was sold', 'the man who hired them is family', 'the case was closed for a reason', 'the witness is being protected by someone senior'],
+        turn: ['the caller is inside the house', 'the body is not who they said', 'the tape has a second voice on it', 'the accident happened twice'],
+        stakes: ['their own name on the charge sheet', 'the person they promised to protect', 'the job paying for a parent\'s treatment', 'the only version of the story their family believes'],
+        q: ['What would you give to be believed?', 'Who do you protect when the truth costs you your job?', 'How long can you keep a promise you made to the wrong person?'],
+        titles: ['Night Shift', 'The Ledger', 'Second Voice', 'Back Road', 'The Case That Closed']
       },
       romance: {
-        who: ['a wedding photographer', 'a bookstore owner', 'a food delivery rider', 'a radio host'],
-        want: ['a second chance', 'one honest conversation', 'a reason to stay', 'the courage to say it first'],
-        turn: ['the letters were never sent', 'the timing is finally right', 'the other person knew all along', 'the city is not big enough']
+        who: ['a wedding photographer who has stopped believing in weddings', 'a bookstore owner down to the last three months of rent', 'a food delivery rider whose route always passes one window', 'a late-night radio host who takes callers but never calls', 'a caterer who has worked every wedding in the family'],
+        where: ['a city too big to bump into anyone twice', 'a hill town in the off season', 'the same building, four floors apart', 'a train that runs the same route every Sunday'],
+        want: ['a second chance they have not earned yet', 'one honest conversation', 'a reason to stay in a town they were leaving', 'the courage to say it first', 'to be chosen once, without having to ask'],
+        blocks: ['the timing has never once been right', 'there is someone else, technically', 'their families have a history', 'the last time ended badly and publicly', 'the family has already decided for them'],
+        turn: ['the letters were written and never sent', 'the other person knew all along', 'the transfer comes through the same week', 'a mutual friend says too much at a wedding'],
+        stakes: ['the friendship that survived everything else', 'the life they have carefully rebuilt', 'the job that moves them to another city', 'being the one who ruined the wedding'],
+        q: ['Is timing an excuse or a reason?', 'What do you owe a person who never asked?', 'Can you love someone and still leave?'],
+        titles: ['Off Season', 'Four Floors Up', 'The Unsent Letter', 'Last Call', 'Sunday Train']
       },
       scifi: {
-        who: ['a maintenance engineer', 'a translator on a colony ship', 'a data archivist', 'a drone pilot'],
-        want: ['a signal that should not exist', 'the missing eleven minutes', 'a copy of their own memory', 'permission to go back'],
-        turn: ['the ship has been answering', 'the past keeps editing itself', 'there were two of them all along', 'the archive is the only survivor']
+        who: ['a maintenance engineer on a colony ship', 'a translator who is the only one who can talk to it', 'a data archivist on a planet of backups', 'a drone pilot flying a machine that has started asking questions', 'a cartographer mapping a planet that keeps moving'],
+        where: ['a colony ship eleven years out', 'a city built on top of its own ruins', 'a station where the clocks disagree', 'a lab sealed for a decade'],
+        want: ['a signal that should not exist', 'the missing eleven minutes', 'a copy of their own memory', 'permission to go back', 'a way to send one message home'],
+        blocks: ['the ship has been answering', 'the past keeps editing itself', 'there were two of them all along', 'the archive is the only survivor', 'the system logs every attempt to leave'],
+        turn: ['the message is in their own voice', 'the backup is older than the original', 'the colony voted on this and forgot', 'the machine has been waiting for consent'],
+        stakes: ['being the only person who remembers', 'the last unedited copy of themselves', 'everyone who trusts them to be right', 'the right to come home'],
+        q: ['If a copy remembers better than you, which one is you?', 'What do you owe a machine that learned to ask?', 'Is forgetting a mercy or a failure?'],
+        titles: ['Eleven Minutes', 'The Archive', 'Second Copy', 'Quiet Signal', 'Consent']
       },
       family: {
-        who: ['the youngest daughter', 'a father who never speaks', 'the aunt who kept everything', 'an only son'],
-        want: ['the house to stay in the family', 'an apology nobody made', 'one dinner without a fight', 'the truth about the will'],
-        turn: ['the diary has a final page', 'the debt was paid years ago', 'the wrong sibling was blamed', 'the letter arrives too late']
+        who: ['the youngest daughter who left and came back', 'a father who has never once explained himself', 'the aunt who kept everything and threw nothing', 'an only son managing the family shop', 'the middle child who kept the peace and the receipts'],
+        where: ['a house with one room nobody enters', 'a wedding in a family that has not spoken in years', 'the shop, on the last day before the sale', 'a hospital corridor at 3 a.m.'],
+        want: ['the house to stay in the family', 'an apology nobody has made', 'one dinner without a fight', 'the truth about the will', 'to be told the truth without having to ask'],
+        blocks: ['everyone is being polite instead of honest', 'the money is gone and nobody will say it', 'the wrong sibling has been blamed for years', 'the letter arrives too late', 'the will names someone nobody has met'],
+        turn: ['the diary has a final page', 'the debt was paid long ago, quietly', 'the one who left was asked to', 'the photograph has someone cut out of it'],
+        stakes: ['the last family gathering anyone will attend', 'the shop with their grandfather\'s name on it', 'being invited again', 'the version of the story the children will inherit'],
+        q: ['What is owed to a family you left?', 'Can you forgive someone who never asked?', 'Who keeps the house when nobody wants it?'],
+        titles: ['The Locked Room', 'Last Dinner', 'The Cut Photograph', 'Shop Name', 'Final Page']
+      },
+      mystery: {
+        who: ['the postmaster who reads every address', 'a schoolteacher back after twenty years', 'the man who runs the only repair shop', 'a student home for the holidays', 'the retired bus conductor who remembers every stop'],
+        where: ['a town where the bus comes twice a day', 'a hill station in the rain', 'a village on the wrong side of the highway', 'the same tea stall, every evening, for forty years'],
+        want: ['the truth about a disappearance nobody reported', 'a name scratched off a plaque', 'the letter that came back unopened', 'the reason the road was never finished', 'the second half of a torn photograph'],
+        blocks: ['the whole town agrees on a version that cannot be true', 'the one person who would know has stopped speaking', 'the records burned in a fire nobody investigated', 'everyone is being kind about it, which is worse', 'the one witness left is the one who did it'],
+        turn: ['the missing person wrote to themselves', 'the plaque had a second name', 'the road was paid for twice', 'somebody still pays the rent on the empty house'],
+        stakes: ['being the outsider who opened it', 'the teaching job they just got back', 'their mother\'s standing in the town', 'the only friend who told them the truth'],
+        q: ['Why would a whole town agree to forget?', 'Who benefits from a story nobody tells?', 'Is silence the same as a lie?'],
+        titles: ['Two Buses a Day', 'The Unopened Letter', 'Scratched Off', 'The Empty House', 'Tea Stall']
+      },
+      work: {
+        who: ['a team lead promoted for the wrong reasons', 'the newest hire with a better idea than the boss', 'a manager doing two people\'s jobs', 'the one person who reads the contracts', 'a contractor who is not on the payroll and knows it'],
+        where: ['an office where the lights stay on all night', 'a startup two months from running out', 'a factory floor during a safety audit', 'a co-working space with too many founders'],
+        want: ['to keep the team together through the layoffs', 'credit for the work they actually did', 'one honest performance review', 'the transfer that gets them out', 'a written reason for the decision'],
+        blocks: ['the numbers are being moved around', 'the person blocking it signs their salary', 'everyone was told a different version', 'the deadline is real and the plan is not', 'the manager who could fix it is on leave'],
+        turn: ['the email was meant for someone else', 'the audit was requested from inside', 'the reference letter was never written', 'the layoff list is alphabetical and they know it'],
+        stakes: ['the severance everyone is counting on', 'the reference they will need next', 'the friends they made on that floor', 'being the one who said it out loud'],
+        q: ['What do you owe the people you manage?', 'Is loyalty to a team or to a company?', 'When is quiet the wrong answer?'],
+        titles: ['Lights On', 'Two Months', 'The Audit', 'Alphabetical', 'Reference']
       }
     };
+
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
     const run = () => {
       const g = G[$('#st-genre', root).value];
-      const who = pick(g.who), want = pick(g.want), turn = pick(g.turn);
-      const log = `A story about ${who} who needs ${want} — until ${turn}.`;
+      const who = pick(g.who), where = pick(g.where), want = pick(g.want);
+      const blocks = pick(g.blocks), turn = pick(g.turn), stakes = pick(g.stakes);
+      const title = pick(g.titles), question = pick(g.q);
+
+      const logline = `A story about ${who} who wants ${want} — but ${blocks}.`;
+      /* the premise says different things: place, the turn, and the price */
+      const premise = `Set in ${where}, it follows ${who} — who wants ${want}, and runs straight into the fact that ${blocks}. ` +
+        `When ${turn}, the cost of going on becomes ${stakes}.`;
+
+      /* each beat is picked from its own variants, so two ideas rarely outline the same way */
       const beats = [
-        '1. Opening: the ordinary day that quietly stops being ordinary.',
-        '2. Pressure: the thing they need is now one decision away.',
-        '3. Turn: ' + turn + '.',
-        '4. Cost: getting it means giving something up they cannot name yet.',
-        '5. Close: they choose, and the choice is smaller and harder than expected.'
+        pick([
+          `Open on ${who} in ${where}, mid-way through something ordinary that will matter later.`,
+          `We meet ${who} in ${where}, and something is already slightly wrong.`
+        ]),
+        pick([
+          `They need ${want}. The first thing in the way is that ${blocks}.`,
+          `The goal is ${want}; what makes it impossible is that ${blocks}.`
+        ]),
+        pick([
+          `The turn: ${turn}.`,
+          `Then the ground shifts — ${turn}.`
+        ]),
+        pick([
+          `Pushing on puts ${stakes} on the table.`,
+          `And the price is specific: ${stakes}.`
+        ]),
+        pick([
+          `Close on a choice, not a resolution — the smallest version of what they wanted.`,
+          `End before the answer: let them choose, and let the choice cost something.`
+        ])
       ];
-      $('#st-out', root).textContent = 'LOGLINE\n' + log + '\n\nPREMISE\n' + log.charAt(0).toUpperCase() +
-        log.slice(1) + ' Told over three days, in close third person.\n\nBEATS\n' + beats.join('\n');
+
+      $('#st-out', root).textContent =
+        'WORKING TITLE\n' + title + '\n\n' +
+        'LOGLINE\n' + logline + '\n\n' +
+        'PREMISE\n' + premise + '\n\n' +
+        'THE QUESTION IT ASKS\n"' + question + '"\n\n' +
+        'FIVE BEATS\n' + beats.map((b, i) => (i + 1) + '. ' + b).join('\n');
     };
+
     $('#st-go', root).onclick = run;
+    $('#st-genre', root).addEventListener('change', run);
     $('#st-copy', root).onclick = e => copyText($('#st-out', root).textContent, e.currentTarget);
     run();
   };

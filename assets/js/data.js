@@ -63,7 +63,7 @@ const TOOLS = [
   { id:'application-letter', name:'Application Letter', cat:'generators', mode:'in', action:'Copy / print',
     desc:'Leave, job application or bank letter, in formal Indian English.' },
   { id:'story-generator', name:'Story / Idea Generator', cat:'generators', mode:'in', action:'Copy',
-    desc:'A logline, a premise and three ways the story could turn.' },
+    desc:'A title, a logline, a premise, the question it asks and a five-beat outline.' },
 
   /* 02 Converters -------------------------------------------------- */
   { id:'image-resizer', name:'Image Resizer', cat:'converters', mode:'in', action:'Download',
