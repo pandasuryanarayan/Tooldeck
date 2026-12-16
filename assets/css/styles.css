@@ -289,10 +289,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 .preview{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:14px;
   margin-top:18px;display:flex;justify-content:center;align-items:center;overflow:hidden}
 .preview canvas{max-height:420px;width:auto}
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:22px 0 0}
-.tabs button{border:0;background:none;font-family:inherit;font-size:14.5px;color:var(--muted);
-  padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+/* tab pickers: pills that wrap, so four of them still read on a phone */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.tabs button{border:1px solid var(--line);background:#fff;font-family:inherit;font-size:13.5px;
+  color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;line-height:1.2;
+  transition:background .15s,color .15s,border-color .15s}
+.tabs button:hover{border-color:var(--ink);color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:500}
 .err{color:#B42318;font-size:13.5px;margin-top:12px;min-height:18px}
 .ok{color:var(--ok);font-size:13.5px;margin-top:12px;min-height:18px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);
@@ -564,5 +567,7 @@ body.modal-open{overflow:hidden}
   .photo-btn{width:44px;height:44px}
   .pc-import{padding:14px}
   .crop-frame canvas{width:140px;height:167px}
+  .tabs{gap:6px}
+  .tabs button{padding:7px 12px;font-size:12.5px}
   .crop-controls{gap:2px}
 }

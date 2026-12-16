@@ -197,32 +197,59 @@
   /* ---------------- Percentage / CGPA ---------------- */
   T['percentage-cgpa'] = root => {
     root.innerHTML = `<div class="tabs" id="pc-tabs">
-      <button data-t="of" class="on">X% of Y</button><button data-t="is">X is what % of Y</button>
-      <button data-t="ch">Percentage change</button><button data-t="cg">CGPA to percentage</button></div>
-    <div class="form-grid" id="pc-fields" style="margin-top:22px"></div>
-    <div id="pc-out"></div>`;
+        <button data-t="of" class="on" type="button">X% of Y</button>
+        <button data-t="is" type="button">X is what % of Y</button>
+        <button data-t="ch" type="button">Percentage change</button>
+        <button data-t="cg" type="button">CGPA to percentage</button>
+      </div>
+      <div class="form-grid" id="pc-fields" style="margin-top:20px"></div>
+      <div id="pc-hint"></div>
+      <div id="pc-out"></div>`;
     let mode = 'of';
     const fields = {
       of: [F.num('pc-a', 'Percent', 18), F.num('pc-b', 'Of number', 4500)],
       is: [F.num('pc-a', 'Part', 45), F.num('pc-b', 'Whole', 180)],
       ch: [F.num('pc-a', 'From', 250), F.num('pc-b', 'To', 310)],
-      cg: [F.num('pc-a', 'CGPA', 8.4), F.sel('pc-s', 'Scale', [['9.5', '× 9.5 (CBSE / most Indian universities)'], ['10', '× 10']])]
+      cg: [F.num('pc-a', 'CGPA', 8.4), F.sel('pc-s', 'Scale', [['9.5', '× 9.5 — CBSE and most Indian universities'], ['10', '× 10']])]
+    };
+    const numAt = id => {
+      const el = $('#' + id, root);
+      return el ? parseFloat(el.value) : NaN;
     };
     const run = () => {
-      const a = parseFloat($('#pc-a', root).value), b = parseFloat($('#pc-b', root).value);
       const box = $('#pc-out', root);
-      if (mode === 'of') box.innerHTML = out('Result', num(a * b / 100, 2), a + '% of ' + b);
-      else if (mode === 'is') box.innerHTML = out('Percentage', num(a / b * 100, 2) + '%', a + ' out of ' + b);
-      else if (mode === 'ch') {
-        const d = (b - a) / a * 100;
-        box.innerHTML = out('Change', (d > 0 ? '+' : '') + num(d, 2) + '%', d >= 0 ? 'an increase' : 'a decrease');
+      if (!box) return;
+
+      if (mode === 'cg') {
+        const cgpa = numAt('pc-a');
+        const scaleEl = $('#pc-s', root);
+        const k = scaleEl ? (parseFloat(scaleEl.value) || 9.5) : 9.5;
+        if (isNaN(cgpa)) { box.innerHTML = out('Percentage', '—', 'Enter a CGPA'); return; }
+        box.innerHTML = out('Percentage', num(cgpa * k, 2) + '%', 'CGPA ' + cgpa + ' × ' + k);
+        return;
+      }
+
+      const a = numAt('pc-a'), b = numAt('pc-b');
+      if (isNaN(a) || isNaN(b)) { box.innerHTML = out('Result', '—', 'Fill both boxes'); return; }
+
+      if (mode === 'of') {
+        box.innerHTML = out('Result', num(a * b / 100, 2), a + '% of ' + b);
+      } else if (mode === 'is') {
+        if (b === 0) { box.innerHTML = out('Percentage', '—', 'The whole cannot be zero'); return; }
+        box.innerHTML = out('Percentage', num(a / b * 100, 2) + '%', a + ' out of ' + b);
       } else {
-        const k = parseFloat($('#pc-s', root).value) || 9.5;
-        box.innerHTML = out('Percentage', num(a * k, 2) + '%', 'CGPA ' + a + ' × ' + k);
+        if (a === 0) { box.innerHTML = out('Change', '—', 'The starting value cannot be zero'); return; }
+        const d = (b - a) / a * 100;
+        box.innerHTML = out(d >= 0 ? 'Increase' : 'Decrease',
+          (d > 0 ? '+' : '') + num(d, 2) + '%',
+          d >= 0 ? a + ' → ' + b : a + ' → ' + b);
       }
     };
     const build = () => {
       $('#pc-fields', root).innerHTML = fields[mode].join('');
+      $('#pc-hint', root).innerHTML = mode === 'cg'
+        ? `<div class="note" style="margin-top:16px"><span class="mono" style="color:var(--signal)">Note</span><span>Percentage = CGPA × 9.5 is the CBSE convention, and most Indian universities follow it. Choose × 10 if yours does.</span></div>`
+        : '';
       ['pc-a', 'pc-b', 'pc-s'].forEach(id => {
         const el = $('#' + id, root);
         if (el) el.addEventListener('input', run);
