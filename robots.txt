@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pandasuryanarayan.github.io/Tooldeck/sitemap.xml

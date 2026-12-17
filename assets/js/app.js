@@ -127,6 +127,25 @@
     }));
   }
 
+  /* ---------- page metadata ---------- */
+  const BASE_URL = 'https://pandasuryanarayan.github.io/Tooldeck/';
+  const setMeta = (key, val, isProp) => {
+    const attr = isProp ? 'property' : 'name';
+    let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+    if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute('content', val);
+  };
+  const setCanonical = href => {
+    let l = document.head.querySelector('link[rel="canonical"]');
+    if (!l) { l = document.createElement('link'); l.rel = 'canonical'; document.head.appendChild(l); }
+    l.setAttribute('href', href);
+  };
+  const setLD = obj => {
+    let sc = document.getElementById('page-ld');
+    if (!sc) { sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.id = 'page-ld'; document.head.appendChild(sc); }
+    sc.textContent = JSON.stringify(obj);
+  };
+
   /* ---------- category page ---------- */
   const catMount = $('#cat-mount');
   if (catMount) {
@@ -134,6 +153,21 @@
     const cat = catOf(slug) || CATS[0];
     const list = byCat(cat.slug);
     document.title = cat.name + ' — ToolDeck';
+    const catUrl = BASE_URL + 'category.html?c=' + cat.slug;
+    setCanonical(catUrl);
+    setMeta('description', cat.long + ' ' + list.length + ' tools in ' + cat.name + ' on ToolDeck, free and without a signup.');
+    setMeta('og:title', cat.name + ' — ToolDeck', true);
+    setMeta('og:description', cat.long, true);
+    setMeta('og:url', catUrl, true);
+    setMeta('twitter:title', cat.name + ' — ToolDeck');
+    setMeta('twitter:description', cat.long);
+    setMeta('og:image', BASE_URL + 'assets/img/og.png', true);
+    setMeta('twitter:image', BASE_URL + 'assets/img/og.png');
+    setLD({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: cat.name + ' — ToolDeck',
+      url: catUrl, description: cat.long, inLanguage: 'en-IN',
+      mainEntity: { '@type': 'ItemList', numberOfItems: list.length,
+        itemListElement: list.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name,
+          url: x.mode === 'out' ? x.url : BASE_URL + 'tool.html?t=' + x.id })) } });
     $('#cat-title').textContent = cat.name;
     $('#cat-blurb').textContent = cat.long;
     $('#cat-crumb').textContent = cat.name;
@@ -233,6 +267,26 @@
     const t = byId(id) || byId('password-generator');
     const cat = catOf(t.cat);
     document.title = t.name + ' — ToolDeck';
+    const toolUrl = BASE_URL + 'tool.html?t=' + t.id;
+    const toolDesc = t.desc + (t.mode === 'in' ? ' Free, no signup, and it runs entirely in your browser.' : ' Free and without a signup.');
+    setCanonical(toolUrl);
+    setMeta('description', toolDesc);
+    setMeta('og:title', t.name + ' — ToolDeck', true);
+    setMeta('og:description', toolDesc, true);
+    setMeta('og:url', toolUrl, true);
+    setMeta('twitter:title', t.name + ' — ToolDeck');
+    setMeta('twitter:description', toolDesc);
+    setMeta('og:image', BASE_URL + 'assets/img/og.png', true);
+    setMeta('og:image:width', '1200', true);
+    setMeta('og:image:height', '630', true);
+    setMeta('og:image:alt', t.name + ' — ToolDeck');
+    setMeta('twitter:image', BASE_URL + 'assets/img/og.png');
+    setLD({ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name,
+      url: toolUrl, description: toolDesc, applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any — runs in a web browser', browserRequirements: 'Requires JavaScript',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      isPartOf: { '@type': 'WebSite', name: 'ToolDeck', url: BASE_URL },
+      ...(t.mode === 'out' ? { sameAs: t.url } : {}) });
     $('#tool-title').textContent = t.name;
     $('#tool-desc').textContent = t.desc;
     $('#tool-cat').textContent = cat.name;
