@@ -128,7 +128,7 @@
   }
 
   /* ---------- page metadata ---------- */
-  const BASE_URL = 'https://pandasuryanarayan.github.io/Tooldeck/';
+  const BASE_URL = 'https://tooldeck.onslate.in/';
   const setMeta = (key, val, isProp) => {
     const attr = isProp ? 'property' : 'name';
     let el = document.head.querySelector(`meta[${attr}="${key}"]`);

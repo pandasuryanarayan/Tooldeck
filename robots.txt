@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pandasuryanarayan.github.io/Tooldeck/sitemap.xml
+Sitemap: https://tooldeck.onslate.in/sitemap.xml
