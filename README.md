@@ -109,3 +109,20 @@ Search terms this project answers to: online tools, free web tools, all in one t
 browser tools, client-side tools, no signup tools, QR code maker, GST calculator India, EMI
 calculator, salary slip generator, image compressor without upload, passport photo maker,
 resume builder free, invoice generator free, JSON beautifier, text case converter, decision wheel.
+
+## SEO
+
+`sitemap.xml` (91 URLs) and `robots.txt` point at `https://tooldeck.onslate.in/`. Canonicals,
+Open Graph, Twitter cards and JSON-LD are in each page's head; `tool.html` and `category.html`
+have their canonical and `og:url` set by `assets/js/app.js`, because those pages serve 78 tools
+and 9 categories from one file and a static canonical would merge them.
+
+Run the pre-deploy check from the site root before pushing:
+
+```bash
+python3 seo-check.py
+```
+
+It verifies the sitemap parses and covers every tool, robots allows crawling, every page has a
+canonical, description, social tags, one `h1`, valid JSON-LD, and that the Search Console
+verification tag is present.
