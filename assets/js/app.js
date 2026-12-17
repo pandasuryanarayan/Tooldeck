@@ -256,7 +256,7 @@
       toolMount.innerHTML = `<div class="tool-panel" style="text-align:center;padding:48px 30px">
         <div class="mono" style="color:var(--signal);margin-bottom:12px">Opens on another site</div>
         <h3 style="font-size:24px;letter-spacing:-.02em;margin-bottom:10px">${esc(t.name)}</h3>
-        <p style="color:var(--muted);max-width:46ch;margin:0 auto 24px">${esc(t.desc)} This one is not ours — it opens in a new tab so you can come straight back.</p>
+        <p style="color:var(--muted);max-width:46ch;margin:0 auto 24px">${esc(t.desc)} It opens in a new tab, so you can come straight back.</p>
         <a class="btn btn-sig" href="${esc(t.url)}" target="_blank" rel="noopener"${t.choose ? ` data-choose="${t.id}"` : ''}>${t.choose ? 'Choose a site' : 'Open ' + esc(t.name)} ↗</a>
         <div class="tiny" style="color:var(--muted);margin-top:18px">${esc(t.url.replace(/^https?:\/\//, ''))}</div>
         ${t.alts && t.alts.length ? `<div class="alt-links">

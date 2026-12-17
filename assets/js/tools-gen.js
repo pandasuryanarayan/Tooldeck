@@ -1,51 +1,6 @@
 /* ToolDeck — 01 Generators */
 (function () {
 
-  /* ---------------- Resume Builder ---------------- */
-  T['resume-builder'] = root => {
-    root.innerHTML = `<div class="form-grid">
-      ${F.text('r-name', 'Full name', 'Suryanarayan Panda')}
-      ${F.text('r-role', 'Target role', 'Frontend Developer')}
-      ${F.text('r-email', 'Email', 'you@example.com')}
-      ${F.text('r-phone', 'Phone', '+91 98765 43210')}
-      ${F.text('r-city', 'City', 'Bengaluru')}
-      ${F.text('r-skills', 'Skills (comma separated)', 'JavaScript, React, CSS, SQL')}
-      <div class="full">${F.area('r-summary', 'Summary', 'Two or three lines on what you do.', 3)}</div>
-      <div class="full">${F.area('r-exp', 'Experience — one per line: Role | Company | Years', 'Frontend Developer | Zeta | 2022–2025', 5)}</div>
-      <div class="full">${F.area('r-edu', 'Education — one per line: Course | Institute | Year', 'B.Tech CSE | VSSUT | 2021', 3)}</div>
-    </div>
-    <div class="actions">${F.btn('r-go', 'Print / Save as PDF')}${F.btn('r-demo', 'Fill sample', 'btn-line')}</div>
-    <div class="note"><span class="mono" style="color:var(--signal)">Note</span><span>Your browser's print dialog saves this as a PDF. Choose A4, margins <b>Default</b>, and switch off headers and footers.</span></div>`;
-    const v = id => ($('#' + id, root).value || '').trim();
-    $('#r-demo', root).onclick = () => {
-      $('#r-name', root).value = 'Suryanarayan Panda';
-      $('#r-role', root).value = 'Frontend Developer';
-      $('#r-email', root).value = 'psuryanarayan94@gmail.com';
-      $('#r-phone', root).value = '+91 98765 43210';
-      $('#r-city', root).value = 'Bengaluru';
-      $('#r-skills', root).value = 'JavaScript, React, CSS Grid, SQL, Figma';
-      $('#r-summary', root).value = 'Frontend developer with four years building dashboards and internal tools. Comfortable owning a feature from Figma file to production.';
-      $('#r-exp', root).value = 'Frontend Developer | Zeta | 2022–2025\nWeb Developer | Freelance | 2021–2022';
-      $('#r-edu', root).value = 'B.Tech Computer Science | VSSUT Burla | 2021';
-    };
-    $('#r-go', root).onclick = () => {
-      const lines = t => t.split('\n').map(s => s.split('|').map(x => x.trim())).filter(a => a[0]);
-      const exp = lines(v('r-exp')).map(a => `<div style="margin-bottom:9px"><b>${esc(a[0] || '')}</b>${a[1] ? ' · ' + esc(a[1]) : ''}${a[2] ? `<span style="color:#555;font-size:12px"> · ${esc(a[2])}</span>` : ''}</div>`).join('');
-      const edu = lines(v('r-edu')).map(a => `<div style="margin-bottom:6px">${esc(a[0] || '')}${a[1] ? ' · ' + esc(a[1]) : ''}${a[2] ? ` · ${esc(a[2])}` : ''}</div>`).join('');
-      const skills = v('r-skills').split(',').map(s => s.trim()).filter(Boolean);
-      printHTML(`<div style="font-family:Inter,Arial,sans-serif;color:#111;line-height:1.5;max-width:175mm">
-        <div style="font-size:30px;font-weight:700;letter-spacing:-.02em">${esc(v('r-name') || 'Your name')}</div>
-        <div style="color:#333;font-size:15px;margin-top:2px">${esc(v('r-role'))}</div>
-        <div style="font-size:11.5px;color:#555;margin-top:6px">${[v('r-email'), v('r-phone'), v('r-city')].filter(Boolean).map(esc).join(' · ')}</div>
-        <div style="border-top:1px solid #111;margin:14px 0 0"></div>
-        ${v('r-summary') ? `<h2 style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin:16px 0 5px">Summary</h2><p style="font-size:12.5px;margin:0">${esc(v('r-summary'))}</p>` : ''}
-        ${exp ? `<h2 style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin:16px 0 5px">Experience</h2><div style="font-size:12.5px">${exp}</div>` : ''}
-        ${edu ? `<h2 style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin:16px 0 5px">Education</h2><div style="font-size:12.5px">${edu}</div>` : ''}
-        ${skills.length ? `<h2 style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin:16px 0 5px">Skills</h2><div style="font-size:12.5px">${skills.map(esc).join(' · ')}</div>` : ''}
-      </div>`);
-    };
-  };
-
   /* ---------------- Invoice Generator ---------------- */
   T['invoice-generator'] = root => {
     root.innerHTML = `<div class="form-grid">
