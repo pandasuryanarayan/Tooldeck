@@ -305,6 +305,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:16px;height
 /* ---------- external tool: alternatives ---------- */
 .alt-links{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;max-width:460px;
   margin-left:auto;margin-right:auto;text-align:left}
+.alt-links.inline{margin-left:0;margin-right:0;max-width:none}
 .alt-links>.mono{color:var(--muted);margin-bottom:10px}
 .alt-links a{display:flex;align-items:baseline;gap:10px;padding:11px 0;
   border-bottom:1px solid var(--line)}

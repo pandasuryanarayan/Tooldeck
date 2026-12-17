@@ -269,6 +269,15 @@
       toolMount.innerHTML = '<div class="tool-panel"></div>';
       try {
         T[t.id]($('.tool-panel', toolMount));
+        /* an inline tool can still point at a site that does the same job better */
+        if (t.alts && t.alts.length) {
+          const box = document.createElement('div');
+          box.className = 'alt-links inline';
+          box.innerHTML = '<div class="mono">Also worth trying</div>' +
+            t.alts.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">
+              <b>${esc(a.name)}</b><span>${esc(a.note || '')}</span><em>↗</em></a>`).join('');
+          toolMount.appendChild(box);
+        }
       } catch (err) {
         toolMount.innerHTML = '<div class="tool-panel"><div class="err">This tool could not start: ' +
           esc(err.message) + '</div></div>';

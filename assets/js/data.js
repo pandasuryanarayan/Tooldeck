@@ -34,7 +34,9 @@ const CATS = [
 const TOOLS = [
   /* 01 Generators -------------------------------------------------- */
   { id:'resume-builder', name:'Resume Builder', cat:'generators', mode:'in', action:'Print / PDF',
-    desc:'Two pages, eleven fields, clean print output you can save as PDF.' },
+    desc:'Two pages, eleven fields, clean print output you can save as PDF.',
+    alts:[{ name:'ResumeKit', url:'https://resumekit.onslate.in/',
+            note:'13 templates with a live preview and PDF download — also no login' }] },
   { id:'invoice-generator', name:'Invoice Generator', cat:'generators', mode:'in', action:'Print / PDF',
     desc:'Logo, GSTIN, line items and totals on one A4 page.' },
   { id:'visiting-card', name:'Visiting Card Maker', cat:'generators', mode:'in', action:'Download PNG',
