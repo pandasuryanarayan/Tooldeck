@@ -215,7 +215,7 @@ const TOOLS = [
     url:'https://sharefilesfree.com/' },
   { id:'cipherclip', name:'SecureShare Pro', cat:'bonus', mode:'out', action:'Opens site',
     desc:'Share a password or an API key as a link that deletes itself — encrypted in the browser, with an expiry, an open limit and a 5-digit PIN.',
-    url:'https://cipherclip.netlify.app/' }
+    url:'https://securesharepro.onslate.in/' }
 ];
 
 const TOTAL = TOOLS.length;
