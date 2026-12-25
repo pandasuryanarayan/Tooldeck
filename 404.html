@@ -6,8 +6,40 @@
 <title>Page not found — ToolDeck</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=20261225.3">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261225.3">
+<!--build-check-->
+<meta name="build" content="20261225.3">
+<script>
+/* A cached page still runs this, notices a newer deploy in version.json,
+   and reloads once on a URL that cannot be cached. */
+(function () {
+  var mine = '20261225.3';
+  function stripV(s) {
+    var p = (s || '').replace(/^\?/, '').split('&').filter(function (x) { return x && x.indexOf('v=') !== 0; });
+    return p.length ? '?' + p.join('&') : '';
+  }
+  function check() {
+    if (!window.fetch) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.v || j.v === mine) return;
+        var k = 'td-reload-' + j.v;
+        try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+        var base = location.pathname + stripV(location.search);
+        location.replace(base + (base.indexOf('?') > -1 ? '&' : '?') + 'v=' + encodeURIComponent(j.v));
+      })
+      .catch(function () {});
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  if (/[?&]v=/.test(location.search) && history.replaceState) {
+    history.replaceState(null, '', location.pathname + stripV(location.search) + location.hash);
+  }
+})();
+</script>
+<!--/build-check-->
 </head>
 <body>
 <header class="head"><div class="wrap head-in">

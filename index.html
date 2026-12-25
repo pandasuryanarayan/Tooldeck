@@ -7,8 +7,8 @@
 <meta name="description" content="A directory of 78 small tools — resume builders, GST calculators, image compressors, QR codes. 70 of them run right in the page.">
 <meta name="author" content="Suryanarayan Panda">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=20261225.3">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261225.3">
 <meta name="google-site-verification" content="xxOtj9KUyK482tbenms-cIpBVEUSQMcN_QY32tijwNc">
 <link rel="canonical" href="https://tooldeck.onslate.in/">
 <meta name="theme-color" content="#12141A">
@@ -27,6 +27,38 @@
 <meta name="twitter:description" content="78 free tools in one browser tab: QR and barcode generators, GST and EMI calculators, image compressor, resume builder, unit converter. No signup, nothing uploaded.">
 <meta name="twitter:image" content="https://tooldeck.onslate.in/assets/img/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ToolDeck","url":"https://tooldeck.onslate.in/","description":"78 small free online tools that run in your browser — QR codes, GST and EMI calculators, image compressor, resume builder and more. No signup.","inLanguage":"en-IN","publisher":{"@type":"Person","name":"Suryanarayan Panda","url":"https://github.com/pandasuryanarayan"}}</script>
+<!--build-check-->
+<meta name="build" content="20261225.3">
+<script>
+/* A cached page still runs this, notices a newer deploy in version.json,
+   and reloads once on a URL that cannot be cached. */
+(function () {
+  var mine = '20261225.3';
+  function stripV(s) {
+    var p = (s || '').replace(/^\?/, '').split('&').filter(function (x) { return x && x.indexOf('v=') !== 0; });
+    return p.length ? '?' + p.join('&') : '';
+  }
+  function check() {
+    if (!window.fetch) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.v || j.v === mine) return;
+        var k = 'td-reload-' + j.v;
+        try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+        var base = location.pathname + stripV(location.search);
+        location.replace(base + (base.indexOf('?') > -1 ? '&' : '?') + 'v=' + encodeURIComponent(j.v));
+      })
+      .catch(function () {});
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  if (/[?&]v=/.test(location.search) && history.replaceState) {
+    history.replaceState(null, '', location.pathname + stripV(location.search) + location.hash);
+  }
+})();
+</script>
+<!--/build-check-->
 </head>
 <body>
 
@@ -162,9 +194,9 @@
   </div>
 </div></footer>
 
-<script src="assets/js/data.js"></script>
-<script src="assets/js/ui.js"></script>
-<script src="assets/js/codes.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=20261225.3"></script>
+<script src="assets/js/ui.js?v=20261225.3"></script>
+<script src="assets/js/codes.js?v=20261225.3"></script>
+<script src="assets/js/app.js?v=20261225.3"></script>
 </body>
 </html>

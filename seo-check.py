@@ -83,6 +83,15 @@ if os.path.exists(og):
     check('og image is 1200x630', im.size == (1200,630), im.size)
     check('og image under 300 KB', os.path.getsize(og) < 300*1024, f'{os.path.getsize(og)//1024} KB')
 
+# ---- build id: pages, asset URLs and version.json must agree ----
+import json as _json
+_v = _json.load(open(os.path.join(SITE, 'version.json')))['v']
+_home = open(os.path.join(SITE, 'index.html')).read()
+check('version.json matches the build stamp', f'<meta name="build" content="{_v}">' in _home, _v)
+_mismatch = [f for f in PAGES if f'?v={_v}' not in open(os.path.join(SITE, f)).read()]
+check('every page versions its assets with the same build', not _mismatch, _mismatch)
+check('every page carries the reload checker', all('<!--build-check-->' in open(os.path.join(SITE, f)).read() for f in PAGES))
+
 print(f"\n{len(ok)} passed, {len(fail)} failed")
 if fail:
     print('FAILED:', ', '.join(fail)); sys.exit(1)

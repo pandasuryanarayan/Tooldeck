@@ -6,8 +6,8 @@
 <title>Categories — ToolDeck</title>
 <meta name="description" content="Every ToolDeck category: generators, converters, calculators, design helpers, developer tools, document tools, fun and study.">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=20261225.3">
+<link rel="stylesheet" href="assets/css/styles.css?v=20261225.3">
 <meta name="theme-color" content="#12141A">
 <meta property="og:site_name" content="ToolDeck">
 <meta property="og:locale" content="en_IN">
@@ -35,6 +35,38 @@
 <meta property="og:description" content="Every ToolDeck category: generators, converters, calculators, design helpers, developer tools, document tools, fun, study and bonus picks.">
 <meta name="twitter:title" content="Tool categories — ToolDeck">
 <meta name="twitter:description" content="Every ToolDeck category: generators, converters, calculators, design helpers, developer tools, document tools, fun, study and bonus picks.">
+<!--build-check-->
+<meta name="build" content="20261225.3">
+<script>
+/* A cached page still runs this, notices a newer deploy in version.json,
+   and reloads once on a URL that cannot be cached. */
+(function () {
+  var mine = '20261225.3';
+  function stripV(s) {
+    var p = (s || '').replace(/^\?/, '').split('&').filter(function (x) { return x && x.indexOf('v=') !== 0; });
+    return p.length ? '?' + p.join('&') : '';
+  }
+  function check() {
+    if (!window.fetch) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.v || j.v === mine) return;
+        var k = 'td-reload-' + j.v;
+        try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+        var base = location.pathname + stripV(location.search);
+        location.replace(base + (base.indexOf('?') > -1 ? '&' : '?') + 'v=' + encodeURIComponent(j.v));
+      })
+      .catch(function () {});
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  if (/[?&]v=/.test(location.search) && history.replaceState) {
+    history.replaceState(null, '', location.pathname + stripV(location.search) + location.hash);
+  }
+})();
+</script>
+<!--/build-check-->
 </head>
 <body>
 
@@ -131,8 +163,8 @@
   </div>
 </div></footer>
 
-<script src="assets/js/data.js"></script>
-<script src="assets/js/ui.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=20261225.3"></script>
+<script src="assets/js/ui.js?v=20261225.3"></script>
+<script src="assets/js/app.js?v=20261225.3"></script>
 </body>
 </html>

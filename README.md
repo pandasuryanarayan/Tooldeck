@@ -126,3 +126,23 @@ python3 seo-check.py
 It verifies the sitemap parses and covers every tool, robots allows crawling, every page has a
 canonical, description, social tags, one `h1`, valid JSON-LD, and that the Search Console
 verification tag is present.
+
+## Fresh builds on a phone
+
+Mobile browsers cache the HTML hard — a new deploy can sit unseen for hours, and a phone has no
+hard refresh. So the page checks for itself.
+
+`bump-version.py` writes `version.json`, stamps `<meta name="build">` on every page, and appends
+`?v=<build>` to every CSS and JS URL. Each page also carries a small inline checker: it fetches
+`version.json` with `cache: 'no-store'` on load and whenever the tab comes back into view, and if
+the id differs from the one stamped on the page, it reloads **once** on `?v=<new id>` — a URL the
+browser has never cached. A session guard stops it looping.
+
+Run it before every deploy:
+
+```bash
+python3 bump-version.py
+```
+
+Without it the site still works; you just lose the automatic refresh. `seo-check.py` fails if the
+build id and the asset URLs disagree, so a forgotten bump is caught before it ships.
